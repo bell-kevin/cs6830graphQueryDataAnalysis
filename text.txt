@@ -1,0 +1,1279 @@
++ cd Users
++ ~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (C:\WINDOWS\system32\Users:String) [Set-Location], ItemNotFoundException
+    + FullyQualifiedErrorId : PathNotFound,Microsoft.PowerShell.Commands.SetLocationCommand
+
+PS C:\WINDOWS\system32>
+>> cd "C:\Users\Kevin Bell\puppygraph-getting-started\use-case-demos\network-topology-demo"
+PS C:\Users\Kevin Bell\puppygraph-getting-started\use-case-demos\network-topology-demo> podman exec -it mc sh -lc "mc alias set minio http://minio:9000 admin password && mc mb -p minio/warehouse || true && mc ls minio"
+>>
+Added `minio` successfully.
+Bucket created successfully `minio/warehouse`.
+[2025-11-03 16:54:18 UTC]     0B warehouse/
+PS C:\Users\Kevin Bell\puppygraph-getting-started\use-case-demos\network-topology-demo>
+>> podman exec -it spark-iceberg spark-sql -S -e "DROP TABLE IF EXISTS netdb.loadbalancer"
+>> podman exec -it spark-iceberg spark-sql -S -e "DROP TABLE IF EXISTS netdb.servicenode"
+>> podman exec -it spark-iceberg spark-sql -S -e "DROP TABLE IF EXISTS netdb.request"
+>> podman exec -it spark-iceberg spark-sql -S -e "DROP TABLE IF EXISTS netdb.distribute"
+>>
+>> podman exec -it spark-iceberg spark-sql -S -e "CREATE DATABASE IF NOT EXISTS netdb"
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+25/11/05 21:42:05 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+25/11/05 21:42:06 WARN Utils: Service 'SparkUI' could not bind on port 4040. Attempting port 4041.
+25/11/05 21:42:07 ERROR SparkSQLDriver: Failed in [DROP TABLE IF EXISTS netdb.loadbalancer]
+org.apache.iceberg.exceptions.ServiceFailureException: Server error: NotFoundException: Location does not exist: s3://warehouse/netdb/loadbalancer/metadata/00002-2386c6a0-bc5a-4e4e-a730-ee6321fd197c.metadata.json
+        at org.apache.iceberg.rest.ErrorHandlers$DefaultErrorHandler.accept(ErrorHandlers.java:217)
+        at org.apache.iceberg.rest.ErrorHandlers$TableErrorHandler.accept(ErrorHandlers.java:118)
+        at org.apache.iceberg.rest.ErrorHandlers$TableErrorHandler.accept(ErrorHandlers.java:102)
+        at org.apache.iceberg.rest.HTTPClient.throwFailure(HTTPClient.java:224)
+        at org.apache.iceberg.rest.HTTPClient.execute(HTTPClient.java:308)
+        at org.apache.iceberg.rest.BaseHTTPClient.get(BaseHTTPClient.java:77)
+        at org.apache.iceberg.rest.RESTClient.get(RESTClient.java:97)
+        at org.apache.iceberg.rest.RESTSessionCatalog.loadInternal(RESTSessionCatalog.java:465)
+        at org.apache.iceberg.rest.RESTSessionCatalog.loadTable(RESTSessionCatalog.java:489)
+        at org.apache.iceberg.catalog.BaseSessionCatalog$AsCatalog.loadTable(BaseSessionCatalog.java:99)
+        at org.apache.iceberg.rest.RESTCatalog.loadTable(RESTCatalog.java:102)
+        at org.apache.iceberg.shaded.com.github.benmanes.caffeine.cache.BoundedLocalCache.lambda$doComputeIfAbsent$14(BoundedLocalCache.java:2406)
+        at java.base/java.util.concurrent.ConcurrentHashMap.compute(ConcurrentHashMap.java:1916)
+        at org.apache.iceberg.shaded.com.github.benmanes.caffeine.cache.BoundedLocalCache.doComputeIfAbsent(BoundedLocalCache.java:2404)
+        at org.apache.iceberg.shaded.com.github.benmanes.caffeine.cache.BoundedLocalCache.computeIfAbsent(BoundedLocalCache.java:2387)
+        at org.apache.iceberg.shaded.com.github.benmanes.caffeine.cache.LocalCache.computeIfAbsent(LocalCache.java:108)
+        at org.apache.iceberg.shaded.com.github.benmanes.caffeine.cache.LocalManualCache.get(LocalManualCache.java:62)
+        at org.apache.iceberg.CachingCatalog.loadTable(CachingCatalog.java:147)
+        at org.apache.iceberg.spark.SparkCatalog.load(SparkCatalog.java:844)
+        at org.apache.iceberg.spark.SparkCatalog.loadTable(SparkCatalog.java:169)
+        at org.apache.spark.sql.connector.catalog.TableCatalog.tableExists(TableCatalog.java:185)
+        at org.apache.spark.sql.execution.datasources.v2.DropTableExec.run(DropTableExec.scala:36)
+        at org.apache.spark.sql.execution.datasources.v2.V2CommandExec.result$lzycompute(V2CommandExec.scala:43)
+        at org.apache.spark.sql.execution.datasources.v2.V2CommandExec.result(V2CommandExec.scala:43)
+        at org.apache.spark.sql.execution.datasources.v2.V2CommandExec.executeCollect(V2CommandExec.scala:49)
+        at org.apache.spark.sql.execution.QueryExecution$$anonfun$eagerlyExecuteCommands$1.$anonfun$applyOrElse$1(QueryExecution.scala:107)
+        at org.apache.spark.sql.execution.SQLExecution$.$anonfun$withNewExecutionId$6(SQLExecution.scala:125)
+        at org.apache.spark.sql.execution.SQLExecution$.withSQLConfPropagated(SQLExecution.scala:201)
+        at org.apache.spark.sql.execution.SQLExecution$.$anonfun$withNewExecutionId$1(SQLExecution.scala:108)
+        at org.apache.spark.sql.SparkSession.withActive(SparkSession.scala:900)
+        at org.apache.spark.sql.execution.SQLExecution$.withNewExecutionId(SQLExecution.scala:66)
+        at org.apache.spark.sql.execution.QueryExecution$$anonfun$eagerlyExecuteCommands$1.applyOrElse(QueryExecution.scala:107)
+        at org.apache.spark.sql.execution.QueryExecution$$anonfun$eagerlyExecuteCommands$1.applyOrElse(QueryExecution.scala:98)
+        at org.apache.spark.sql.catalyst.trees.TreeNode.$anonfun$transformDownWithPruning$1(TreeNode.scala:461)
+        at org.apache.spark.sql.catalyst.trees.CurrentOrigin$.withOrigin(origin.scala:76)
+        at org.apache.spark.sql.catalyst.trees.TreeNode.transformDownWithPruning(TreeNode.scala:461)
+        at org.apache.spark.sql.catalyst.plans.logical.LogicalPlan.org$apache$spark$sql$catalyst$plans$logical$AnalysisHelper$$super$transformDownWithPruning(LogicalPlan.scala:32)
+        at org.apache.spark.sql.catalyst.plans.logical.AnalysisHelper.transformDownWithPruning(AnalysisHelper.scala:267)
+        at org.apache.spark.sql.catalyst.plans.logical.AnalysisHelper.transformDownWithPruning$(AnalysisHelper.scala:263)
+        at org.apache.spark.sql.catalyst.plans.logical.LogicalPlan.transformDownWithPruning(LogicalPlan.scala:32)
+        at org.apache.spark.sql.catalyst.plans.logical.LogicalPlan.transformDownWithPruning(LogicalPlan.scala:32)
+        at org.apache.spark.sql.catalyst.trees.TreeNode.transformDown(TreeNode.scala:437)
+        at org.apache.spark.sql.execution.QueryExecution.eagerlyExecuteCommands(QueryExecution.scala:98)
+        at org.apache.spark.sql.execution.QueryExecution.commandExecuted$lzycompute(QueryExecution.scala:85)
+        at org.apache.spark.sql.execution.QueryExecution.commandExecuted(QueryExecution.scala:83)
+        at org.apache.spark.sql.Dataset.<init>(Dataset.scala:220)
+        at org.apache.spark.sql.Dataset$.$anonfun$ofRows$2(Dataset.scala:100)
+        at org.apache.spark.sql.SparkSession.withActive(SparkSession.scala:900)
+        at org.apache.spark.sql.Dataset$.ofRows(Dataset.scala:97)
+        at org.apache.spark.sql.SparkSession.$anonfun$sql$4(SparkSession.scala:691)
+        at org.apache.spark.sql.SparkSession.withActive(SparkSession.scala:900)
+        at org.apache.spark.sql.SparkSession.sql(SparkSession.scala:682)
+        at org.apache.spark.sql.SparkSession.sql(SparkSession.scala:713)
+        at org.apache.spark.sql.SparkSession.sql(SparkSession.scala:744)
+        at org.apache.spark.sql.SQLContext.sql(SQLContext.scala:651)
+        at org.apache.spark.sql.hive.thriftserver.SparkSQLDriver.run(SparkSQLDriver.scala:68)
+        at org.apache.spark.sql.hive.thriftserver.SparkSQLCLIDriver.processCmd(SparkSQLCLIDriver.scala:501)
+        at org.apache.spark.sql.hive.thriftserver.SparkSQLCLIDriver.$anonfun$processLine$1(SparkSQLCLIDriver.scala:619)
+        at org.apache.spark.sql.hive.thriftserver.SparkSQLCLIDriver.$anonfun$processLine$1$adapted(SparkSQLCLIDriver.scala:613)
+        at scala.collection.Iterator.foreach(Iterator.scala:943)
+        at scala.collection.Iterator.foreach$(Iterator.scala:943)
+        at scala.collection.AbstractIterator.foreach(Iterator.scala:1431)
+        at scala.collection.IterableLike.foreach(IterableLike.scala:74)
+        at scala.collection.IterableLike.foreach$(IterableLike.scala:73)
+        at scala.collection.AbstractIterable.foreach(Iterable.scala:56)
+        at org.apache.spark.sql.hive.thriftserver.SparkSQLCLIDriver.processLine(SparkSQLCLIDriver.scala:613)
+        at org.apache.hadoop.hive.cli.CliDriver.processLine(CliDriver.java:336)
+        at org.apache.spark.sql.hive.thriftserver.SparkSQLCLIDriver$.main(SparkSQLCLIDriver.scala:224)
+        at org.apache.spark.sql.hive.thriftserver.SparkSQLCLIDriver.main(SparkSQLCLIDriver.scala)
+        at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+        at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+        at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+        at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+        at org.apache.spark.deploy.JavaMainApplication.start(SparkApplication.scala:52)
+        at org.apache.spark.deploy.SparkSubmit.org$apache$spark$deploy$SparkSubmit$$runMain(SparkSubmit.scala:1034)
+        at org.apache.spark.deploy.SparkSubmit.doRunMain$1(SparkSubmit.scala:199)
+        at org.apache.spark.deploy.SparkSubmit.submit(SparkSubmit.scala:222)
+        at org.apache.spark.deploy.SparkSubmit.doSubmit(SparkSubmit.scala:91)
+        at org.apache.spark.deploy.SparkSubmit$$anon$2.doSubmit(SparkSubmit.scala:1125)
+        at org.apache.spark.deploy.SparkSubmit$.main(SparkSubmit.scala:1134)
+        at org.apache.spark.deploy.SparkSubmit.main(SparkSubmit.scala)
+Server error: NotFoundException: Location does not exist: s3://warehouse/netdb/loadbalancer/metadata/00002-2386c6a0-bc5a-4e4e-a730-ee6321fd197c.metadata.json
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+25/11/05 21:42:09 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+25/11/05 21:42:09 WARN Utils: Service 'SparkUI' could not bind on port 4040. Attempting port 4041.
+25/11/05 21:42:11 ERROR SparkSQLDriver: Failed in [DROP TABLE IF EXISTS netdb.servicenode]
+org.apache.iceberg.exceptions.ServiceFailureException: Server error: NotFoundException: Location does not exist: s3://warehouse/netdb/servicenode/metadata/00002-f54f581d-7e24-48a8-b8ff-d18a3a66f00d.metadata.json
+        at org.apache.iceberg.rest.ErrorHandlers$DefaultErrorHandler.accept(ErrorHandlers.java:217)
+        at org.apache.iceberg.rest.ErrorHandlers$TableErrorHandler.accept(ErrorHandlers.java:118)
+        at org.apache.iceberg.rest.ErrorHandlers$TableErrorHandler.accept(ErrorHandlers.java:102)
+        at org.apache.iceberg.rest.HTTPClient.throwFailure(HTTPClient.java:224)
+        at org.apache.iceberg.rest.HTTPClient.execute(HTTPClient.java:308)
+        at org.apache.iceberg.rest.BaseHTTPClient.get(BaseHTTPClient.java:77)
+        at org.apache.iceberg.rest.RESTClient.get(RESTClient.java:97)
+        at org.apache.iceberg.rest.RESTSessionCatalog.loadInternal(RESTSessionCatalog.java:465)
+        at org.apache.iceberg.rest.RESTSessionCatalog.loadTable(RESTSessionCatalog.java:489)
+        at org.apache.iceberg.catalog.BaseSessionCatalog$AsCatalog.loadTable(BaseSessionCatalog.java:99)
+        at org.apache.iceberg.rest.RESTCatalog.loadTable(RESTCatalog.java:102)
+        at org.apache.iceberg.shaded.com.github.benmanes.caffeine.cache.BoundedLocalCache.lambda$doComputeIfAbsent$14(BoundedLocalCache.java:2406)
+        at java.base/java.util.concurrent.ConcurrentHashMap.compute(ConcurrentHashMap.java:1916)
+        at org.apache.iceberg.shaded.com.github.benmanes.caffeine.cache.BoundedLocalCache.doComputeIfAbsent(BoundedLocalCache.java:2404)
+        at org.apache.iceberg.shaded.com.github.benmanes.caffeine.cache.BoundedLocalCache.computeIfAbsent(BoundedLocalCache.java:2387)
+        at org.apache.iceberg.shaded.com.github.benmanes.caffeine.cache.LocalCache.computeIfAbsent(LocalCache.java:108)
+        at org.apache.iceberg.shaded.com.github.benmanes.caffeine.cache.LocalManualCache.get(LocalManualCache.java:62)
+        at org.apache.iceberg.CachingCatalog.loadTable(CachingCatalog.java:147)
+        at org.apache.iceberg.spark.SparkCatalog.load(SparkCatalog.java:844)
+        at org.apache.iceberg.spark.SparkCatalog.loadTable(SparkCatalog.java:169)
+        at org.apache.spark.sql.connector.catalog.TableCatalog.tableExists(TableCatalog.java:185)
+        at org.apache.spark.sql.execution.datasources.v2.DropTableExec.run(DropTableExec.scala:36)
+        at org.apache.spark.sql.execution.datasources.v2.V2CommandExec.result$lzycompute(V2CommandExec.scala:43)
+        at org.apache.spark.sql.execution.datasources.v2.V2CommandExec.result(V2CommandExec.scala:43)
+        at org.apache.spark.sql.execution.datasources.v2.V2CommandExec.executeCollect(V2CommandExec.scala:49)
+        at org.apache.spark.sql.execution.QueryExecution$$anonfun$eagerlyExecuteCommands$1.$anonfun$applyOrElse$1(QueryExecution.scala:107)
+        at org.apache.spark.sql.execution.SQLExecution$.$anonfun$withNewExecutionId$6(SQLExecution.scala:125)
+        at org.apache.spark.sql.execution.SQLExecution$.withSQLConfPropagated(SQLExecution.scala:201)
+        at org.apache.spark.sql.execution.SQLExecution$.$anonfun$withNewExecutionId$1(SQLExecution.scala:108)
+        at org.apache.spark.sql.SparkSession.withActive(SparkSession.scala:900)
+        at org.apache.spark.sql.execution.SQLExecution$.withNewExecutionId(SQLExecution.scala:66)
+        at org.apache.spark.sql.execution.QueryExecution$$anonfun$eagerlyExecuteCommands$1.applyOrElse(QueryExecution.scala:107)
+        at org.apache.spark.sql.execution.QueryExecution$$anonfun$eagerlyExecuteCommands$1.applyOrElse(QueryExecution.scala:98)
+        at org.apache.spark.sql.catalyst.trees.TreeNode.$anonfun$transformDownWithPruning$1(TreeNode.scala:461)
+        at org.apache.spark.sql.catalyst.trees.CurrentOrigin$.withOrigin(origin.scala:76)
+        at org.apache.spark.sql.catalyst.trees.TreeNode.transformDownWithPruning(TreeNode.scala:461)
+        at org.apache.spark.sql.catalyst.plans.logical.LogicalPlan.org$apache$spark$sql$catalyst$plans$logical$AnalysisHelper$$super$transformDownWithPruning(LogicalPlan.scala:32)
+        at org.apache.spark.sql.catalyst.plans.logical.AnalysisHelper.transformDownWithPruning(AnalysisHelper.scala:267)
+        at org.apache.spark.sql.catalyst.plans.logical.AnalysisHelper.transformDownWithPruning$(AnalysisHelper.scala:263)
+        at org.apache.spark.sql.catalyst.plans.logical.LogicalPlan.transformDownWithPruning(LogicalPlan.scala:32)
+        at org.apache.spark.sql.catalyst.plans.logical.LogicalPlan.transformDownWithPruning(LogicalPlan.scala:32)
+        at org.apache.spark.sql.catalyst.trees.TreeNode.transformDown(TreeNode.scala:437)
+        at org.apache.spark.sql.execution.QueryExecution.eagerlyExecuteCommands(QueryExecution.scala:98)
+        at org.apache.spark.sql.execution.QueryExecution.commandExecuted$lzycompute(QueryExecution.scala:85)
+        at org.apache.spark.sql.execution.QueryExecution.commandExecuted(QueryExecution.scala:83)
+        at org.apache.spark.sql.Dataset.<init>(Dataset.scala:220)
+        at org.apache.spark.sql.Dataset$.$anonfun$ofRows$2(Dataset.scala:100)
+        at org.apache.spark.sql.SparkSession.withActive(SparkSession.scala:900)
+        at org.apache.spark.sql.Dataset$.ofRows(Dataset.scala:97)
+        at org.apache.spark.sql.SparkSession.$anonfun$sql$4(SparkSession.scala:691)
+        at org.apache.spark.sql.SparkSession.withActive(SparkSession.scala:900)
+        at org.apache.spark.sql.SparkSession.sql(SparkSession.scala:682)
+        at org.apache.spark.sql.SparkSession.sql(SparkSession.scala:713)
+        at org.apache.spark.sql.SparkSession.sql(SparkSession.scala:744)
+        at org.apache.spark.sql.SQLContext.sql(SQLContext.scala:651)
+        at org.apache.spark.sql.hive.thriftserver.SparkSQLDriver.run(SparkSQLDriver.scala:68)
+        at org.apache.spark.sql.hive.thriftserver.SparkSQLCLIDriver.processCmd(SparkSQLCLIDriver.scala:501)
+        at org.apache.spark.sql.hive.thriftserver.SparkSQLCLIDriver.$anonfun$processLine$1(SparkSQLCLIDriver.scala:619)
+        at org.apache.spark.sql.hive.thriftserver.SparkSQLCLIDriver.$anonfun$processLine$1$adapted(SparkSQLCLIDriver.scala:613)
+        at scala.collection.Iterator.foreach(Iterator.scala:943)
+        at scala.collection.Iterator.foreach$(Iterator.scala:943)
+        at scala.collection.AbstractIterator.foreach(Iterator.scala:1431)
+        at scala.collection.IterableLike.foreach(IterableLike.scala:74)
+        at scala.collection.IterableLike.foreach$(IterableLike.scala:73)
+        at scala.collection.AbstractIterable.foreach(Iterable.scala:56)
+        at org.apache.spark.sql.hive.thriftserver.SparkSQLCLIDriver.processLine(SparkSQLCLIDriver.scala:613)
+        at org.apache.hadoop.hive.cli.CliDriver.processLine(CliDriver.java:336)
+        at org.apache.spark.sql.hive.thriftserver.SparkSQLCLIDriver$.main(SparkSQLCLIDriver.scala:224)
+        at org.apache.spark.sql.hive.thriftserver.SparkSQLCLIDriver.main(SparkSQLCLIDriver.scala)
+        at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+        at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+        at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+        at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+        at org.apache.spark.deploy.JavaMainApplication.start(SparkApplication.scala:52)
+        at org.apache.spark.deploy.SparkSubmit.org$apache$spark$deploy$SparkSubmit$$runMain(SparkSubmit.scala:1034)
+        at org.apache.spark.deploy.SparkSubmit.doRunMain$1(SparkSubmit.scala:199)
+        at org.apache.spark.deploy.SparkSubmit.submit(SparkSubmit.scala:222)
+        at org.apache.spark.deploy.SparkSubmit.doSubmit(SparkSubmit.scala:91)
+        at org.apache.spark.deploy.SparkSubmit$$anon$2.doSubmit(SparkSubmit.scala:1125)
+        at org.apache.spark.deploy.SparkSubmit$.main(SparkSubmit.scala:1134)
+        at org.apache.spark.deploy.SparkSubmit.main(SparkSubmit.scala)
+Server error: NotFoundException: Location does not exist: s3://warehouse/netdb/servicenode/metadata/00002-f54f581d-7e24-48a8-b8ff-d18a3a66f00d.metadata.json
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+25/11/05 21:42:12 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+25/11/05 21:42:12 WARN Utils: Service 'SparkUI' could not bind on port 4040. Attempting port 4041.
+25/11/05 21:42:14 ERROR SparkSQLDriver: Failed in [DROP TABLE IF EXISTS netdb.request]
+org.apache.iceberg.exceptions.ServiceFailureException: Server error: NotFoundException: Location does not exist: s3://warehouse/netdb/request/metadata/00003-c3c65386-185c-4920-b06d-c2da7c3a5237.metadata.json
+        at org.apache.iceberg.rest.ErrorHandlers$DefaultErrorHandler.accept(ErrorHandlers.java:217)
+        at org.apache.iceberg.rest.ErrorHandlers$TableErrorHandler.accept(ErrorHandlers.java:118)
+        at org.apache.iceberg.rest.ErrorHandlers$TableErrorHandler.accept(ErrorHandlers.java:102)
+        at org.apache.iceberg.rest.HTTPClient.throwFailure(HTTPClient.java:224)
+        at org.apache.iceberg.rest.HTTPClient.execute(HTTPClient.java:308)
+        at org.apache.iceberg.rest.BaseHTTPClient.get(BaseHTTPClient.java:77)
+        at org.apache.iceberg.rest.RESTClient.get(RESTClient.java:97)
+        at org.apache.iceberg.rest.RESTSessionCatalog.loadInternal(RESTSessionCatalog.java:465)
+        at org.apache.iceberg.rest.RESTSessionCatalog.loadTable(RESTSessionCatalog.java:489)
+        at org.apache.iceberg.catalog.BaseSessionCatalog$AsCatalog.loadTable(BaseSessionCatalog.java:99)
+        at org.apache.iceberg.rest.RESTCatalog.loadTable(RESTCatalog.java:102)
+        at org.apache.iceberg.shaded.com.github.benmanes.caffeine.cache.BoundedLocalCache.lambda$doComputeIfAbsent$14(BoundedLocalCache.java:2406)
+        at java.base/java.util.concurrent.ConcurrentHashMap.compute(ConcurrentHashMap.java:1916)
+        at org.apache.iceberg.shaded.com.github.benmanes.caffeine.cache.BoundedLocalCache.doComputeIfAbsent(BoundedLocalCache.java:2404)
+        at org.apache.iceberg.shaded.com.github.benmanes.caffeine.cache.BoundedLocalCache.computeIfAbsent(BoundedLocalCache.java:2387)
+        at org.apache.iceberg.shaded.com.github.benmanes.caffeine.cache.LocalCache.computeIfAbsent(LocalCache.java:108)
+        at org.apache.iceberg.shaded.com.github.benmanes.caffeine.cache.LocalManualCache.get(LocalManualCache.java:62)
+        at org.apache.iceberg.CachingCatalog.loadTable(CachingCatalog.java:147)
+        at org.apache.iceberg.spark.SparkCatalog.load(SparkCatalog.java:844)
+        at org.apache.iceberg.spark.SparkCatalog.loadTable(SparkCatalog.java:169)
+        at org.apache.spark.sql.connector.catalog.TableCatalog.tableExists(TableCatalog.java:185)
+        at org.apache.spark.sql.execution.datasources.v2.DropTableExec.run(DropTableExec.scala:36)
+        at org.apache.spark.sql.execution.datasources.v2.V2CommandExec.result$lzycompute(V2CommandExec.scala:43)
+        at org.apache.spark.sql.execution.datasources.v2.V2CommandExec.result(V2CommandExec.scala:43)
+        at org.apache.spark.sql.execution.datasources.v2.V2CommandExec.executeCollect(V2CommandExec.scala:49)
+        at org.apache.spark.sql.execution.QueryExecution$$anonfun$eagerlyExecuteCommands$1.$anonfun$applyOrElse$1(QueryExecution.scala:107)
+        at org.apache.spark.sql.execution.SQLExecution$.$anonfun$withNewExecutionId$6(SQLExecution.scala:125)
+        at org.apache.spark.sql.execution.SQLExecution$.withSQLConfPropagated(SQLExecution.scala:201)
+        at org.apache.spark.sql.execution.SQLExecution$.$anonfun$withNewExecutionId$1(SQLExecution.scala:108)
+        at org.apache.spark.sql.SparkSession.withActive(SparkSession.scala:900)
+        at org.apache.spark.sql.execution.SQLExecution$.withNewExecutionId(SQLExecution.scala:66)
+        at org.apache.spark.sql.execution.QueryExecution$$anonfun$eagerlyExecuteCommands$1.applyOrElse(QueryExecution.scala:107)
+        at org.apache.spark.sql.execution.QueryExecution$$anonfun$eagerlyExecuteCommands$1.applyOrElse(QueryExecution.scala:98)
+        at org.apache.spark.sql.catalyst.trees.TreeNode.$anonfun$transformDownWithPruning$1(TreeNode.scala:461)
+        at org.apache.spark.sql.catalyst.trees.CurrentOrigin$.withOrigin(origin.scala:76)
+        at org.apache.spark.sql.catalyst.trees.TreeNode.transformDownWithPruning(TreeNode.scala:461)
+        at org.apache.spark.sql.catalyst.plans.logical.LogicalPlan.org$apache$spark$sql$catalyst$plans$logical$AnalysisHelper$$super$transformDownWithPruning(LogicalPlan.scala:32)
+        at org.apache.spark.sql.catalyst.plans.logical.AnalysisHelper.transformDownWithPruning(AnalysisHelper.scala:267)
+        at org.apache.spark.sql.catalyst.plans.logical.AnalysisHelper.transformDownWithPruning$(AnalysisHelper.scala:263)
+        at org.apache.spark.sql.catalyst.plans.logical.LogicalPlan.transformDownWithPruning(LogicalPlan.scala:32)
+        at org.apache.spark.sql.catalyst.plans.logical.LogicalPlan.transformDownWithPruning(LogicalPlan.scala:32)
+        at org.apache.spark.sql.catalyst.trees.TreeNode.transformDown(TreeNode.scala:437)
+        at org.apache.spark.sql.execution.QueryExecution.eagerlyExecuteCommands(QueryExecution.scala:98)
+        at org.apache.spark.sql.execution.QueryExecution.commandExecuted$lzycompute(QueryExecution.scala:85)
+        at org.apache.spark.sql.execution.QueryExecution.commandExecuted(QueryExecution.scala:83)
+        at org.apache.spark.sql.Dataset.<init>(Dataset.scala:220)
+        at org.apache.spark.sql.Dataset$.$anonfun$ofRows$2(Dataset.scala:100)
+        at org.apache.spark.sql.SparkSession.withActive(SparkSession.scala:900)
+        at org.apache.spark.sql.Dataset$.ofRows(Dataset.scala:97)
+        at org.apache.spark.sql.SparkSession.$anonfun$sql$4(SparkSession.scala:691)
+        at org.apache.spark.sql.SparkSession.withActive(SparkSession.scala:900)
+        at org.apache.spark.sql.SparkSession.sql(SparkSession.scala:682)
+        at org.apache.spark.sql.SparkSession.sql(SparkSession.scala:713)
+        at org.apache.spark.sql.SparkSession.sql(SparkSession.scala:744)
+        at org.apache.spark.sql.SQLContext.sql(SQLContext.scala:651)
+        at org.apache.spark.sql.hive.thriftserver.SparkSQLDriver.run(SparkSQLDriver.scala:68)
+        at org.apache.spark.sql.hive.thriftserver.SparkSQLCLIDriver.processCmd(SparkSQLCLIDriver.scala:501)
+        at org.apache.spark.sql.hive.thriftserver.SparkSQLCLIDriver.$anonfun$processLine$1(SparkSQLCLIDriver.scala:619)
+        at org.apache.spark.sql.hive.thriftserver.SparkSQLCLIDriver.$anonfun$processLine$1$adapted(SparkSQLCLIDriver.scala:613)
+        at scala.collection.Iterator.foreach(Iterator.scala:943)
+        at scala.collection.Iterator.foreach$(Iterator.scala:943)
+        at scala.collection.AbstractIterator.foreach(Iterator.scala:1431)
+        at scala.collection.IterableLike.foreach(IterableLike.scala:74)
+        at scala.collection.IterableLike.foreach$(IterableLike.scala:73)
+        at scala.collection.AbstractIterable.foreach(Iterable.scala:56)
+        at org.apache.spark.sql.hive.thriftserver.SparkSQLCLIDriver.processLine(SparkSQLCLIDriver.scala:613)
+        at org.apache.hadoop.hive.cli.CliDriver.processLine(CliDriver.java:336)
+        at org.apache.spark.sql.hive.thriftserver.SparkSQLCLIDriver$.main(SparkSQLCLIDriver.scala:224)
+        at org.apache.spark.sql.hive.thriftserver.SparkSQLCLIDriver.main(SparkSQLCLIDriver.scala)
+        at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+        at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+        at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+        at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+        at org.apache.spark.deploy.JavaMainApplication.start(SparkApplication.scala:52)
+        at org.apache.spark.deploy.SparkSubmit.org$apache$spark$deploy$SparkSubmit$$runMain(SparkSubmit.scala:1034)
+        at org.apache.spark.deploy.SparkSubmit.doRunMain$1(SparkSubmit.scala:199)
+        at org.apache.spark.deploy.SparkSubmit.submit(SparkSubmit.scala:222)
+        at org.apache.spark.deploy.SparkSubmit.doSubmit(SparkSubmit.scala:91)
+        at org.apache.spark.deploy.SparkSubmit$$anon$2.doSubmit(SparkSubmit.scala:1125)
+        at org.apache.spark.deploy.SparkSubmit$.main(SparkSubmit.scala:1134)
+        at org.apache.spark.deploy.SparkSubmit.main(SparkSubmit.scala)
+Server error: NotFoundException: Location does not exist: s3://warehouse/netdb/request/metadata/00003-c3c65386-185c-4920-b06d-c2da7c3a5237.metadata.json
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+25/11/05 21:42:15 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+25/11/05 21:42:16 WARN Utils: Service 'SparkUI' could not bind on port 4040. Attempting port 4041.
+25/11/05 21:42:17 ERROR SparkSQLDriver: Failed in [DROP TABLE IF EXISTS netdb.distribute]
+org.apache.iceberg.exceptions.ServiceFailureException: Server error: NotFoundException: Location does not exist: s3://warehouse/netdb/distribute/metadata/00003-2d7f8605-8855-4e96-baad-63fadd2b03e9.metadata.json
+        at org.apache.iceberg.rest.ErrorHandlers$DefaultErrorHandler.accept(ErrorHandlers.java:217)
+        at org.apache.iceberg.rest.ErrorHandlers$TableErrorHandler.accept(ErrorHandlers.java:118)
+        at org.apache.iceberg.rest.ErrorHandlers$TableErrorHandler.accept(ErrorHandlers.java:102)
+        at org.apache.iceberg.rest.HTTPClient.throwFailure(HTTPClient.java:224)
+        at org.apache.iceberg.rest.HTTPClient.execute(HTTPClient.java:308)
+        at org.apache.iceberg.rest.BaseHTTPClient.get(BaseHTTPClient.java:77)
+        at org.apache.iceberg.rest.RESTClient.get(RESTClient.java:97)
+        at org.apache.iceberg.rest.RESTSessionCatalog.loadInternal(RESTSessionCatalog.java:465)
+        at org.apache.iceberg.rest.RESTSessionCatalog.loadTable(RESTSessionCatalog.java:489)
+        at org.apache.iceberg.catalog.BaseSessionCatalog$AsCatalog.loadTable(BaseSessionCatalog.java:99)
+        at org.apache.iceberg.rest.RESTCatalog.loadTable(RESTCatalog.java:102)
+        at org.apache.iceberg.shaded.com.github.benmanes.caffeine.cache.BoundedLocalCache.lambda$doComputeIfAbsent$14(BoundedLocalCache.java:2406)
+        at java.base/java.util.concurrent.ConcurrentHashMap.compute(ConcurrentHashMap.java:1916)
+        at org.apache.iceberg.shaded.com.github.benmanes.caffeine.cache.BoundedLocalCache.doComputeIfAbsent(BoundedLocalCache.java:2404)
+        at org.apache.iceberg.shaded.com.github.benmanes.caffeine.cache.BoundedLocalCache.computeIfAbsent(BoundedLocalCache.java:2387)
+        at org.apache.iceberg.shaded.com.github.benmanes.caffeine.cache.LocalCache.computeIfAbsent(LocalCache.java:108)
+        at org.apache.iceberg.shaded.com.github.benmanes.caffeine.cache.LocalManualCache.get(LocalManualCache.java:62)
+        at org.apache.iceberg.CachingCatalog.loadTable(CachingCatalog.java:147)
+        at org.apache.iceberg.spark.SparkCatalog.load(SparkCatalog.java:844)
+        at org.apache.iceberg.spark.SparkCatalog.loadTable(SparkCatalog.java:169)
+        at org.apache.spark.sql.connector.catalog.TableCatalog.tableExists(TableCatalog.java:185)
+        at org.apache.spark.sql.execution.datasources.v2.DropTableExec.run(DropTableExec.scala:36)
+        at org.apache.spark.sql.execution.datasources.v2.V2CommandExec.result$lzycompute(V2CommandExec.scala:43)
+        at org.apache.spark.sql.execution.datasources.v2.V2CommandExec.result(V2CommandExec.scala:43)
+        at org.apache.spark.sql.execution.datasources.v2.V2CommandExec.executeCollect(V2CommandExec.scala:49)
+        at org.apache.spark.sql.execution.QueryExecution$$anonfun$eagerlyExecuteCommands$1.$anonfun$applyOrElse$1(QueryExecution.scala:107)
+        at org.apache.spark.sql.execution.SQLExecution$.$anonfun$withNewExecutionId$6(SQLExecution.scala:125)
+        at org.apache.spark.sql.execution.SQLExecution$.withSQLConfPropagated(SQLExecution.scala:201)
+        at org.apache.spark.sql.execution.SQLExecution$.$anonfun$withNewExecutionId$1(SQLExecution.scala:108)
+        at org.apache.spark.sql.SparkSession.withActive(SparkSession.scala:900)
+        at org.apache.spark.sql.execution.SQLExecution$.withNewExecutionId(SQLExecution.scala:66)
+        at org.apache.spark.sql.execution.QueryExecution$$anonfun$eagerlyExecuteCommands$1.applyOrElse(QueryExecution.scala:107)
+        at org.apache.spark.sql.execution.QueryExecution$$anonfun$eagerlyExecuteCommands$1.applyOrElse(QueryExecution.scala:98)
+        at org.apache.spark.sql.catalyst.trees.TreeNode.$anonfun$transformDownWithPruning$1(TreeNode.scala:461)
+        at org.apache.spark.sql.catalyst.trees.CurrentOrigin$.withOrigin(origin.scala:76)
+        at org.apache.spark.sql.catalyst.trees.TreeNode.transformDownWithPruning(TreeNode.scala:461)
+        at org.apache.spark.sql.catalyst.plans.logical.LogicalPlan.org$apache$spark$sql$catalyst$plans$logical$AnalysisHelper$$super$transformDownWithPruning(LogicalPlan.scala:32)
+        at org.apache.spark.sql.catalyst.plans.logical.AnalysisHelper.transformDownWithPruning(AnalysisHelper.scala:267)
+        at org.apache.spark.sql.catalyst.plans.logical.AnalysisHelper.transformDownWithPruning$(AnalysisHelper.scala:263)
+        at org.apache.spark.sql.catalyst.plans.logical.LogicalPlan.transformDownWithPruning(LogicalPlan.scala:32)
+        at org.apache.spark.sql.catalyst.plans.logical.LogicalPlan.transformDownWithPruning(LogicalPlan.scala:32)
+        at org.apache.spark.sql.catalyst.trees.TreeNode.transformDown(TreeNode.scala:437)
+        at org.apache.spark.sql.execution.QueryExecution.eagerlyExecuteCommands(QueryExecution.scala:98)
+        at org.apache.spark.sql.execution.QueryExecution.commandExecuted$lzycompute(QueryExecution.scala:85)
+        at org.apache.spark.sql.execution.QueryExecution.commandExecuted(QueryExecution.scala:83)
+        at org.apache.spark.sql.Dataset.<init>(Dataset.scala:220)
+        at org.apache.spark.sql.Dataset$.$anonfun$ofRows$2(Dataset.scala:100)
+        at org.apache.spark.sql.SparkSession.withActive(SparkSession.scala:900)
+        at org.apache.spark.sql.Dataset$.ofRows(Dataset.scala:97)
+        at org.apache.spark.sql.SparkSession.$anonfun$sql$4(SparkSession.scala:691)
+        at org.apache.spark.sql.SparkSession.withActive(SparkSession.scala:900)
+        at org.apache.spark.sql.SparkSession.sql(SparkSession.scala:682)
+        at org.apache.spark.sql.SparkSession.sql(SparkSession.scala:713)
+        at org.apache.spark.sql.SparkSession.sql(SparkSession.scala:744)
+        at org.apache.spark.sql.SQLContext.sql(SQLContext.scala:651)
+        at org.apache.spark.sql.hive.thriftserver.SparkSQLDriver.run(SparkSQLDriver.scala:68)
+        at org.apache.spark.sql.hive.thriftserver.SparkSQLCLIDriver.processCmd(SparkSQLCLIDriver.scala:501)
+        at org.apache.spark.sql.hive.thriftserver.SparkSQLCLIDriver.$anonfun$processLine$1(SparkSQLCLIDriver.scala:619)
+        at org.apache.spark.sql.hive.thriftserver.SparkSQLCLIDriver.$anonfun$processLine$1$adapted(SparkSQLCLIDriver.scala:613)
+        at scala.collection.Iterator.foreach(Iterator.scala:943)
+        at scala.collection.Iterator.foreach$(Iterator.scala:943)
+        at scala.collection.AbstractIterator.foreach(Iterator.scala:1431)
+        at scala.collection.IterableLike.foreach(IterableLike.scala:74)
+        at scala.collection.IterableLike.foreach$(IterableLike.scala:73)
+        at scala.collection.AbstractIterable.foreach(Iterable.scala:56)
+        at org.apache.spark.sql.hive.thriftserver.SparkSQLCLIDriver.processLine(SparkSQLCLIDriver.scala:613)
+        at org.apache.hadoop.hive.cli.CliDriver.processLine(CliDriver.java:336)
+        at org.apache.spark.sql.hive.thriftserver.SparkSQLCLIDriver$.main(SparkSQLCLIDriver.scala:224)
+        at org.apache.spark.sql.hive.thriftserver.SparkSQLCLIDriver.main(SparkSQLCLIDriver.scala)
+        at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+        at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+        at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+        at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+        at org.apache.spark.deploy.JavaMainApplication.start(SparkApplication.scala:52)
+        at org.apache.spark.deploy.SparkSubmit.org$apache$spark$deploy$SparkSubmit$$runMain(SparkSubmit.scala:1034)
+        at org.apache.spark.deploy.SparkSubmit.doRunMain$1(SparkSubmit.scala:199)
+        at org.apache.spark.deploy.SparkSubmit.submit(SparkSubmit.scala:222)
+        at org.apache.spark.deploy.SparkSubmit.doSubmit(SparkSubmit.scala:91)
+        at org.apache.spark.deploy.SparkSubmit$$anon$2.doSubmit(SparkSubmit.scala:1125)
+        at org.apache.spark.deploy.SparkSubmit$.main(SparkSubmit.scala:1134)
+        at org.apache.spark.deploy.SparkSubmit.main(SparkSubmit.scala)
+Server error: NotFoundException: Location does not exist: s3://warehouse/netdb/distribute/metadata/00003-2d7f8605-8855-4e96-baad-63fadd2b03e9.metadata.json
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+25/11/05 21:42:18 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+25/11/05 21:42:19 WARN Utils: Service 'SparkUI' could not bind on port 4040. Attempting port 4041.
+PS C:\Users\Kevin Bell\puppygraph-getting-started\use-case-demos\network-topology-demo>
+>> irm http://localhost:8181/v1/namespaces/netdb/tables | Select-Object -ExpandProperty identifiers
+>> # List tables in 'netdb' (if the namespace exists)
+>>
+>> irm http://localhost:8181/v1/namespaces | Select-Object -ExpandProperty namespaces
+>> # List namespaces
+
+namespace name
+--------- ----
+{netdb}   distribute
+{netdb}   loadbalancer
+{netdb}   request
+{netdb}   servicenode
+netdb
+
+
+PS C:\Users\Kevin Bell\puppygraph-getting-started\use-case-demos\network-topology-demo> # Delete tables (ignore errors if any don't exist)
+>> irm -Method Delete "http://localhost:8181/v1/namespaces/netdb/tables/loadbalancer?purge=false"
+>> irm -Method Delete "http://localhost:8181/v1/namespaces/netdb/tables/servicenode?purge=false"
+>> irm -Method Delete "http://localhost:8181/v1/namespaces/netdb/tables/request?purge=false"
+>> irm -Method Delete "http://localhost:8181/v1/namespaces/netdb/tables/distribute?purge=false"
+>>
+
+
+
+
+PS C:\Users\Kevin Bell\puppygraph-getting-started\use-case-demos\network-topology-demo> irm http://localhost:8181/v1/namespaces/netdb/tables | Select-Object -ExpandProperty identifiers
+>>
+PS C:\Users\Kevin Bell\puppygraph-getting-started\use-case-demos\network-topology-demo> irm http://localhost:8181/v1/namespaces/netdb/tables | Select-Object -ExpandProperty identifiers
+>>
+PS C:\Users\Kevin Bell\puppygraph-getting-started\use-case-demos\network-topology-demo> irm http://localhost:8181/v1/namespaces/netdb/tables | Select-Object -ExpandProperty identifiers
+PS C:\Users\Kevin Bell\puppygraph-getting-started\use-case-demos\network-topology-demo> podman exec -it spark-iceberg spark-sql -S -e "CREATE DATABASE IF NOT EXISTS netdb"
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+25/11/05 22:02:17 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+25/11/05 22:02:18 WARN Utils: Service 'SparkUI' could not bind on port 4040. Attempting port 4041.
+PS C:\Users\Kevin Bell\puppygraph-getting-started\use-case-demos\network-topology-demo> podman exec -it mc sh -lc "mc alias set minio http://minio:9000 admin password && mc mb -p minio/warehouse || true && mc ls minio"
+Added `minio` successfully.
+Bucket created successfully `minio/warehouse`.
+[2025-11-03 16:54:18 UTC]     0B warehouse/
+PS C:\Users\Kevin Bell\puppygraph-getting-started\use-case-demos\network-topology-demo> podman exec -it spark-iceberg spark-sql -S -e "CREATE TABLE IF NOT EXISTS netdb.loadbalancer (id BIGINT, name STRING, IP STRING) USING iceberg LOCATION 's3://warehouse/netdb/loadbalancer'"
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+25/11/05 22:07:26 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+25/11/05 22:07:27 WARN Utils: Service 'SparkUI' could not bind on port 4040. Attempting port 4041.
+PS C:\Users\Kevin Bell\puppygraph-getting-started\use-case-demos\network-topology-demo> podman exec -it spark-iceberg spark-sql -S -e "CREATE TABLE IF NOT EXISTS netdb.servicenode (id BIGINT, name STRING, IP STRING, CPU DOUBLE, Mem DOUBLE, Disk DOUBLE, status STRING, balancerId BIGINT) USING iceberg LOCATION 's3://warehouse/netdb/servicenode'"
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+25/11/05 22:07:39 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+25/11/05 22:07:39 WARN Utils: Service 'SparkUI' could not bind on port 4040. Attempting port 4041.
+PS C:\Users\Kevin Bell\puppygraph-getting-started\use-case-demos\network-topology-demo> podman exec -it spark-iceberg spark-sql -S -e "CREATE TABLE IF NOT EXISTS netdb.request (id BIGINT, name STRING, nodeId BIGINT, balancerId BIGINT) USING iceberg LOCATION 's3://warehouse/netdb/request'"
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+25/11/05 22:07:46 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+25/11/05 22:07:46 WARN Utils: Service 'SparkUI' could not bind on port 4040. Attempting port 4041.
+PS C:\Users\Kevin Bell\puppygraph-getting-started\use-case-demos\network-topology-demo> podman exec -it spark-iceberg spark-sql -S -e "CREATE TABLE IF NOT EXISTS netdb.distribute (id BIGINT, name STRING, balancerId BIGINT, nodeId BIGINT) USING iceberg LOCATION 's3://warehouse/netdb/distribute'"
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+25/11/05 22:07:52 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+25/11/05 22:07:53 WARN Utils: Service 'SparkUI' could not bind on port 4040. Attempting port 4041.
+PS C:\Users\Kevin Bell\puppygraph-getting-started\use-case-demos\network-topology-demo> # loadbalancer
+>> podman exec -it spark-iceberg spark-sql -S -e "CREATE OR REPLACE TEMP VIEW tmp_lb USING parquet OPTIONS (path '/parquet_data/loadbalancer.parquet'); INSERT INTO netdb.loadbalancer SELECT * FROM tmp_lb"
+>>
+>> # servicenode
+>> podman exec -it spark-iceberg spark-sql -S -e "CREATE OR REPLACE TEMP VIEW tmp_sn USING parquet OPTIONS (path '/parquet_data/servicenode.parquet'); INSERT INTO netdb.servicenode SELECT * FROM tmp_sn"
+>>
+>> # request
+>> podman exec -it spark-iceberg spark-sql -S -e "CREATE OR REPLACE TEMP VIEW tmp_req USING parquet OPTIONS (path '/parquet_data/request.parquet'); INSERT INTO netdb.request SELECT * FROM tmp_req"
+>>
+>> # distribute
+>> podman exec -it spark-iceberg spark-sql -S -e "CREATE OR REPLACE TEMP VIEW tmp_dist USING parquet OPTIONS (path '/parquet_data/distribute.parquet'); INSERT INTO netdb.distribute SELECT * FROM tmp_dist"
+>>
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+25/11/05 22:09:33 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+25/11/05 22:09:34 WARN Utils: Service 'SparkUI' could not bind on port 4040. Attempting port 4041.
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+25/11/05 22:09:40 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+25/11/05 22:09:40 WARN Utils: Service 'SparkUI' could not bind on port 4040. Attempting port 4041.
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+25/11/05 22:09:45 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+25/11/05 22:09:45 WARN Utils: Service 'SparkUI' could not bind on port 4040. Attempting port 4041.
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+25/11/05 22:09:50 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+25/11/05 22:09:51 WARN Utils: Service 'SparkUI' could not bind on port 4040. Attempting port 4041.
+PS C:\Users\Kevin Bell\puppygraph-getting-started\use-case-demos\network-topology-demo>
+>> podman exec -it spark-iceberg spark-sql -S -e "SELECT COUNT(*) AS lb  FROM netdb.loadbalancer; SELECT COUNT(*) AS sn  FROM netdb.servicenode; SELECT COUNT(*) AS req FROM netdb.request; SELECT COUNT(*) AS dist FROM netdb.distribute"
+>>
+>> podman exec -it spark-iceberg spark-sql -S -e "SHOW TABLES IN netdb"
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+25/11/05 22:10:05 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+25/11/05 22:10:05 WARN Utils: Service 'SparkUI' could not bind on port 4040. Attempting port 4041.
+100
+1000
+10488
+1000
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+25/11/05 22:10:09 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+25/11/05 22:10:10 WARN Utils: Service 'SparkUI' could not bind on port 4040. Attempting port 4041.
+distribute
+loadbalancer
+request
+servicenode
+PS C:\Users\Kevin Bell\puppygraph-getting-started\use-case-demos\network-topology-demo> # Table locations & provider should show 'iceberg' and s3://warehouse/...
+>> podman exec -it spark-iceberg spark-sql -S -e "DESCRIBE EXTENDED netdb.loadbalancer"
+>> podman exec -it spark-iceberg spark-sql -S -e "DESCRIBE EXTENDED netdb.servicenode"
+>>
+>> # You should see directories get created under the bucket
+>> podman exec -it mc sh -lc "mc ls -r minio/warehouse/netdb | head -n 40"
+>>
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+25/11/05 22:10:27 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+25/11/05 22:10:28 WARN Utils: Service 'SparkUI' could not bind on port 4040. Attempting port 4041.
+id                      bigint
+name                    string
+IP                      string
+
+# Metadata Columns
+_spec_id                int
+_partition              struct<>
+_file                   string
+_pos                    bigint
+_deleted                boolean
+
+# Detailed Table Information
+Name                    demo.netdb.loadbalancer
+Type                    MANAGED
+Location                s3://warehouse/netdb/loadbalancer
+Provider                iceberg
+Owner                   root
+Table Properties        [current-snapshot-id=4616202904799358256,format=iceberg/parquet,format-version=2,write.parquet.compression-codec=zstd]
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+25/11/05 22:10:31 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+25/11/05 22:10:32 WARN Utils: Service 'SparkUI' could not bind on port 4040. Attempting port 4041.
+id                      bigint
+name                    string
+IP                      string
+CPU                     double
+Mem                     double
+Disk                    double
+status                  string
+balancerId              bigint
+
+# Metadata Columns
+_spec_id                int
+_partition              struct<>
+_file                   string
+_pos                    bigint
+_deleted                boolean
+
+# Detailed Table Information
+Name                    demo.netdb.servicenode
+Type                    MANAGED
+Location                s3://warehouse/netdb/servicenode
+Provider                iceberg
+Owner                   root
+Table Properties        [current-snapshot-id=6268759715507458022,format=iceberg/parquet,format-version=2,write.parquet.compression-codec=zstd]
+[2025-11-05 22:09:54 UTC] 8.0KiB STANDARD distribute/data/00000-1-0f677f2a-77e1-4975-b1ec-102977497724-0-00001.parquet
+[2025-11-05 22:07:54 UTC] 1.2KiB STANDARD distribute/metadata/00000-1652bde7-04ce-4bb1-95ce-ccf742c090fb.metadata.json
+[2025-11-05 22:09:54 UTC] 2.4KiB STANDARD distribute/metadata/00001-123d5faa-ebb7-43c5-9882-65ed635162f7.metadata.json
+[2025-11-05 22:09:54 UTC] 7.0KiB STANDARD distribute/metadata/ed3592d2-903c-4a9b-a5a1-2acb092c12c4-m0.avro
+[2025-11-05 22:09:54 UTC] 4.3KiB STANDARD distribute/metadata/snap-5155357155013916927-1-ed3592d2-903c-4a9b-a5a1-2acb092c12c4.avro
+[2025-11-05 22:09:38 UTC] 1.4KiB STANDARD loadbalancer/data/00000-1-a72433b0-e1b4-4529-92d9-0bc4433fe032-0-00001.parquet
+[2025-11-05 22:07:29 UTC] 1.1KiB STANDARD loadbalancer/metadata/00000-11c6b99f-ac06-457a-9d41-aead7d503efd.metadata.json
+[2025-11-05 22:09:38 UTC] 2.3KiB STANDARD loadbalancer/metadata/00001-3e1e5752-0fdc-4925-93c5-d06424d25da5.metadata.json
+[2025-11-05 22:09:38 UTC] 7.0KiB STANDARD loadbalancer/metadata/69cf0f08-8ced-4cf9-baf5-08d04dbb6908-m0.avro
+[2025-11-05 22:09:38 UTC] 4.3KiB STANDARD loadbalancer/metadata/snap-4616202904799358256-1-69cf0f08-8ced-4cf9-baf5-08d04dbb6908.avro
+[2025-11-05 22:09:48 UTC]  45KiB STANDARD request/data/00000-1-3a795db5-9aed-4d34-a488-bf2ecb8920c8-0-00001.parquet
+[2025-11-05 22:07:48 UTC] 1.2KiB STANDARD request/metadata/00000-79b56e60-8720-41cf-a8fe-8dcf5fbb3755.metadata.json
+[2025-11-05 22:09:49 UTC] 2.4KiB STANDARD request/metadata/00001-7605b0a1-6ff5-4ffa-8636-65664f1fbe9a.metadata.json
+[2025-11-05 22:09:49 UTC] 7.0KiB STANDARD request/metadata/d44e6646-c267-4798-9cc7-d374af4c75da-m0.avro
+[2025-11-05 22:09:49 UTC] 4.3KiB STANDARD request/metadata/snap-8171061508763975850-1-d44e6646-c267-4798-9cc7-d374af4c75da.avro
+[2025-11-05 22:09:43 UTC]  12KiB STANDARD servicenode/data/00000-1-873d9e01-cfda-401c-a6e0-3bd3307c402c-0-00001.parquet
+[2025-11-05 22:07:41 UTC] 1.6KiB STANDARD servicenode/metadata/00000-2ad45001-39c7-46ae-846b-d3a228cdcf9c.metadata.json
+[2025-11-05 22:09:44 UTC] 2.8KiB STANDARD servicenode/metadata/00001-2ddded93-fff9-4735-8aea-c1e36ec0a0da.metadata.json
+[2025-11-05 22:09:44 UTC] 7.3KiB STANDARD servicenode/metadata/47d8f718-b4c4-4ef7-b760-661fed5f766d-m0.avro
+[2025-11-05 22:09:44 UTC] 4.3KiB STANDARD servicenode/metadata/snap-6268759715507458022-1-47d8f718-b4c4-4ef7-b760-661fed5f766d.avro
+PS C:\Users\Kevin Bell\puppygraph-getting-started\use-case-demos\network-topology-demo> # You should now see 4 identifiers returned
+>> irm http://localhost:8181/v1/namespaces/netdb/tables | Select-Object -ExpandProperty identifiers
+>>
+
+namespace name
+--------- ----
+{netdb}   distribute
+{netdb}   loadbalancer
+{netdb}   request
+{netdb}   servicenode
+
+
+PS C:\Users\Kevin Bell\puppygraph-getting-started\use-case-demos\network-topology-demo> cd ~/puppygraph-getting-started/use-case-demos/bio-knowledge-demo
+>>
+cd : Cannot find path 'C:\Users\Kevin Bell\puppygraph-getting-started\use-case-demos\bio-knowledge-demo' because it does not exist.
+At line:1 char:1
++ cd ~/puppygraph-getting-started/use-case-demos/bio-knowledge-demo
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (C:\Users\Kevin ...-knowledge-demo:String) [Set-Location], ItemNotFoundException
+    + FullyQualifiedErrorId : PathNotFound,Microsoft.PowerShell.Commands.SetLocationCommand
+
+PS C:\Users\Kevin Bell\puppygraph-getting-started\use-case-demos\network-topology-demo> cd
+PS C:\Users\Kevin Bell\puppygraph-getting-started\use-case-demos\network-topology-demo> cd
+PS C:\Users\Kevin Bell\puppygraph-getting-started\use-case-demos\network-topology-demo> cd ..
+PS C:\Users\Kevin Bell\puppygraph-getting-started\use-case-demos> bio-knowledge-demo
+bio-knowledge-demo : The term 'bio-knowledge-demo' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the spelling of the name, or if a path was included, verify that
+the path is correct and try again.
+At line:1 char:1
++ bio-knowledge-demo
++ ~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (bio-knowledge-demo:String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException
+
+PS C:\Users\Kevin Bell\puppygraph-getting-started\use-case-demos> cd bio-knowledge-demo
+cd : Cannot find path 'C:\Users\Kevin Bell\puppygraph-getting-started\use-case-demos\bio-knowledge-demo' because it does not exist.
+At line:1 char:1
++ cd bio-knowledge-demo
++ ~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (C:\Users\Kevin ...-knowledge-demo:String) [Set-Location], ItemNotFoundException
+    + FullyQualifiedErrorId : PathNotFound,Microsoft.PowerShell.Commands.SetLocationCommand
+
+PS C:\Users\Kevin Bell\puppygraph-getting-started\use-case-demos> ls
+
+
+    Directory: C:\Users\Kevin Bell\puppygraph-getting-started\use-case-demos
+
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----         11/3/2025   9:46 AM                ci-cd-artifact-dependency-demo
+d-----         11/3/2025   9:46 AM                clinical-knowledge-graph-demo
+d-----         11/3/2025   9:46 AM                cloud-security-graph-demo
+d-----         11/3/2025   9:46 AM                cloudtrail-demo
+d-----         11/3/2025   9:46 AM                cloudtrail-mongodb-demo
+d-----         11/3/2025   9:46 AM                cloudtrail-s3tables-demo
+d-----         11/3/2025   9:46 AM                e-commerce-order-exploration-analysis-demo
+d-----         11/3/2025   9:46 AM                financial-investment-network-pathways-analysis-demo
+d-----         11/3/2025   9:54 AM                network-topology-demo
+d-----         11/3/2025   9:46 AM                nvd-cve-demo
+d-----         11/3/2025   9:46 AM                open-threat-exchange-demo
+d-----         11/3/2025   9:46 AM                optimizing-supply-chain-logistics
+d-----         11/3/2025   9:46 AM                p2p-payment-platform-fraud-detection-demo
+d-----         11/3/2025   9:46 AM                patient-journey-graph-demo
+d-----         11/3/2025   9:46 AM                system-load-analysis-demo
+
+
+PS C:\Users\Kevin Bell\puppygraph-getting-started\use-case-demos> cd clinical-knowledge-graph-demo
+PS C:\Users\Kevin Bell\puppygraph-getting-started\use-case-demos\clinical-knowledge-graph-demo> podman-compose up -d
+podman-compose : The term 'podman-compose' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the spelling of the name, or if a path was included, verify that the path
+is correct and try again.
+At line:1 char:1
++ podman-compose up -d
++ ~~~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (podman-compose:String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException
+
+PS C:\Users\Kevin Bell\puppygraph-getting-started\use-case-demos\clinical-knowledge-graph-demo>
+>> podman compose up -d
+>>>> Executing external compose provider "C:\\Program Files\\Docker\\Docker\\resources\\bin\\docker-compose.exe". Please see podman-compose(1) for how to disable this message. <<<<
+
+[+] Running 10/10
+ ✔ postgres Pulled                                                                                                                                                                                            7.6s
+   ✔ c50e01d57241 Download complete                                                                                                                                                                           0.0s
+   ✔ 8de463f7fd19 Download complete                                                                                                                                                                           0.0s
+   ✔ 59bf1c3509f3 Download complete                                                                                                                                                                           0.6s
+   ✔ 7433e5151e0c Download complete                                                                                                                                                                           5.3s
+   ✔ a0646b0f1ead Download complete                                                                                                                                                                           0.0s
+   ✔ 8854018388d9 Download complete                                                                                                                                                                           0.0s
+   ✔ b39ee18abab9 Download complete                                                                                                                                                                           0.0s
+   ✔ 11d7473a0ff9 Download complete                                                                                                                                                                           0.0s
+   ✔ 1149d285a5f5 Download complete                                                                                                                                                                           0.0s
+time="2025-11-05T15:31:04-07:00" level=warning msg="a network with name puppy-iceberg exists but was not created for project \"clinical-knowledge-graph-demo\".\nSet `external: true` to use an existing network"
+[+] Running 1/3
+ - Container postgres      Creating                                                                                                                                                                           0.1s
+ - Container minio         Creating                                                                                                                                                                           0.1s
+ ✘ Container iceberg-rest  Error response from daemon: container create: creating container storage: the container name "iceberg-rest" is already in use by 32b3eadc4b122b5997d51...                          0.1s
+Error response from daemon: container create: creating container storage: the container name "iceberg-rest" is already in use by 32b3eadc4b122b5997d5145876c930d381e63a37bd666a077abd146313904be7. You have to remove that container to be able to reuse that name: that name is already in use
+Error: executing C:\Program Files\Docker\Docker\resources\bin\docker-compose.exe up -d: exit status 1
+PS C:\Users\Kevin Bell\puppygraph-getting-started\use-case-demos\clinical-knowledge-graph-demo> cd "C:\Users\Kevin Bell\puppygraph-getting-started\use-case-demos\network-topology-demo"
+PS C:\Users\Kevin Bell\puppygraph-getting-started\use-case-demos\network-topology-demo> podman compose down -v
+>>>> Executing external compose provider "C:\\Program Files\\Docker\\Docker\\resources\\bin\\docker-compose.exe". Please see podman-compose(1) for how to disable this message. <<<<
+
+[+] Running 6/6
+ ✔ Container mc             Removed                                                                                                                                                                          10.3s
+ ✔ Container puppygraph     Removed                                                                                                                                                                          11.0s
+ ✔ Container spark-iceberg  Removed                                                                                                                                                                          10.5s
+ ✔ Container minio          Removed                                                                                                                                                                           0.2s
+ ✔ Container iceberg-rest   Removed                                                                                                                                                                           1.0s
+ ✔ Network puppy-iceberg    Removed                                                                                                                                                                           0.0s
+PS C:\Users\Kevin Bell\puppygraph-getting-started\use-case-demos\network-topology-demo> cd "C:\Users\Kevin Bell\puppygraph-getting-started\use-case-demos\clinical-knowledge-graph-demo"
+PS C:\Users\Kevin Bell\puppygraph-getting-started\use-case-demos\clinical-knowledge-graph-demo> podman compose up -d
+>>>> Executing external compose provider "C:\\Program Files\\Docker\\Docker\\resources\\bin\\docker-compose.exe". Please see podman-compose(1) for how to disable this message. <<<<
+
+[+] Running 4/5
+ ✔ Network puppy-iceberg    Created                                                                                                                                                                           0.0s
+ ✔ Container iceberg-rest   Created                                                                                                                                                                           0.1s
+ ✔ Container minio          Created                                                                                                                                                                           0.2s
+ ✘ Container spark-iceberg  Error response from daemon: container create: statfs /mnt/c/Users/Kevin Bell/puppygraph-getting-started/use-case-demos/clinical-knowledge-graph-demo...                           0.1s
+ - Container mc             Creating                                                                                                                                                                          0.1s
+Error response from daemon: container create: statfs /mnt/c/Users/Kevin Bell/puppygraph-getting-started/use-case-demos/clinical-knowledge-graph-demo/notebooks: no such file or directory
+Error: executing C:\Program Files\Docker\Docker\resources\bin\docker-compose.exe up -d: exit status 1
+PS C:\Users\Kevin Bell\puppygraph-getting-started\use-case-demos\clinical-knowledge-graph-demo> New-Item -ItemType Directory -Force -Path ".\notebooks"
+>>
+
+
+    Directory: C:\Users\Kevin Bell\puppygraph-getting-started\use-case-demos\clinical-knowledge-graph-demo
+
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----         11/5/2025   3:36 PM                notebooks
+
+
+PS C:\Users\Kevin Bell\puppygraph-getting-started\use-case-demos\clinical-knowledge-graph-demo> podman compose up -d
+>>
+>>>> Executing external compose provider "C:\\Program Files\\Docker\\Docker\\resources\\bin\\docker-compose.exe". Please see podman-compose(1) for how to disable this message. <<<<
+
+[+] Running 1/1
+ ✘ Container spark-iceberg  Error response from daemon: container create: statfs /mnt/c/Users/Kevin Bell/puppygraph-getting-started/use-case-demos/clinical-knowledge-graph-demo...                           0.1s
+Error response from daemon: container create: statfs /mnt/c/Users/Kevin Bell/puppygraph-getting-started/use-case-demos/clinical-knowledge-graph-demo/warehouse: no such file or directory
+Error: executing C:\Program Files\Docker\Docker\resources\bin\docker-compose.exe up -d: exit status 1
+PS C:\Users\Kevin Bell\puppygraph-getting-started\use-case-demos\clinical-knowledge-graph-demo>
+>> New-Item -ItemType Directory -Force -Path ".\warehouse"
+
+
+    Directory: C:\Users\Kevin Bell\puppygraph-getting-started\use-case-demos\clinical-knowledge-graph-demo
+
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----         11/5/2025   3:37 PM                warehouse
+
+
+PS C:\Users\Kevin Bell\puppygraph-getting-started\use-case-demos\clinical-knowledge-graph-demo>
+>> New-Item -ItemType Directory -Force -Path ".\datasets"
+
+
+    Directory: C:\Users\Kevin Bell\puppygraph-getting-started\use-case-demos\clinical-knowledge-graph-demo
+
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----         11/5/2025   3:38 PM                datasets
+
+
+PS C:\Users\Kevin Bell\puppygraph-getting-started\use-case-demos\clinical-knowledge-graph-demo> podman compose up -d
+>>
+>>>> Executing external compose provider "C:\\Program Files\\Docker\\Docker\\resources\\bin\\docker-compose.exe". Please see podman-compose(1) for how to disable this message. <<<<
+
+[+] Running 1/1
+ ✘ Container spark-iceberg  Error response from daemon: container create: statfs /mnt/c/Users/Kevin Bell/puppygraph-getting-started/use-case-demos/clinical-knowledge-graph-demo...                           0.2s
+Error response from daemon: container create: statfs /mnt/c/Users/Kevin Bell/puppygraph-getting-started/use-case-demos/clinical-knowledge-graph-demo/parquet_data: no such file or directory
+Error: executing C:\Program Files\Docker\Docker\resources\bin\docker-compose.exe up -d: exit status 1
+PS C:\Users\Kevin Bell\puppygraph-getting-started\use-case-demos\clinical-knowledge-graph-demo> New-Item -ItemType Directory -Force -Path ".\parquet_data"
+>>
+
+
+    Directory: C:\Users\Kevin Bell\puppygraph-getting-started\use-case-demos\clinical-knowledge-graph-demo
+
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----         11/5/2025   3:39 PM                parquet_data
+
+
+PS C:\Users\Kevin Bell\puppygraph-getting-started\use-case-demos\clinical-knowledge-graph-demo> podman compose up -d
+>>
+>>>> Executing external compose provider "C:\\Program Files\\Docker\\Docker\\resources\\bin\\docker-compose.exe". Please see podman-compose(1) for how to disable this message. <<<<
+
+[+] Running 6/6
+ ✔ Container spark-iceberg  Started                                                                                                                                                                           1.1s
+ ✔ Container puppygraph     Started                                                                                                                                                                           1.2s
+ ✔ Container postgres       Started                                                                                                                                                                           0.3s
+ ✔ Container minio          Started                                                                                                                                                                           0.3s
+ ✔ Container iceberg-rest   Started                                                                                                                                                                           0.5s
+ ✔ Container mc             Started                                                                                                                                                                           0.3s
+PS C:\Users\Kevin Bell\puppygraph-getting-started\use-case-demos\clinical-knowledge-graph-demo> podman ps
+CONTAINER ID  IMAGE                                     COMMAND               CREATED        STATUS        PORTS                                                                                 NAMES
+6bd78bdb5ad9  docker.io/library/postgres:14.1-alpine    postgres              9 minutes ago  Up 6 seconds  0.0.0.0:5432->5432/tcp                                                                postgres
+e8d9ca0cc741  docker.io/tabulario/iceberg-rest:latest   java -jar iceberg...  7 minutes ago  Up 6 seconds  0.0.0.0:8181->8181/tcp                                                                iceberg-rest
+2b886f0892b4  docker.io/minio/minio:latest              server /data --co...  7 minutes ago  Up 6 seconds  0.0.0.0:9000-9001->9000-9001/tcp                                                      minio
+3e33cb803247  docker.io/minio/mc:latest                                       7 minutes ago  Up 6 seconds                                                                                        mc
+0f74b67c53f8  docker.io/tabulario/spark-iceberg:latest  notebook              6 seconds ago  Up 6 seconds  0.0.0.0:8180->8080/tcp, 0.0.0.0:8888->8888/tcp, 0.0.0.0:10000-10001->10000-10001/tcp  spark-iceberg
+3598e1c7059b  docker.io/puppygraph/puppygraph:stable                          6 seconds ago  Up 6 seconds  0.0.0.0:7687->7687/tcp, 0.0.0.0:8081->8081/tcp, 0.0.0.0:8182->8182/tcp                puppygraph
+PS C:\Users\Kevin Bell\puppygraph-getting-started\use-case-demos\clinical-knowledge-graph-demo> # Show the catalog/schema/table for every vertex & edge in the schema.json
+>> $schema = Get-Content .\schema.json -Raw | ConvertFrom-Json
+>> "--- Vertices ---"
+>> $schema.graph.vertices | ForEach-Object { $_.oneToOne.tableSource } | Format-Table
+>> "--- Edges ---"
+>> $schema.graph.edges    | ForEach-Object { $_.tableSource }          | Format-Table
+>>
+--- Vertices ---
+
+catalog      schema table
+-------      ------ -----
+drugcentral  public act_table_full
+drugcentral  public structures
+drugcentral  public faers_puppyview
+iceberg_test drugdb inn_stem
+drugcentral  public drug_class
+drugcentral  public pdb_puppyview
+iceberg_test drugdb approval
+drugcentral  public ob_product
+drugcentral  public target_dictionary
+drugcentral  public target_component
+drugcentral  public ob_exclusivity
+
+
+--- Edges ---
+
+catalog      schema table
+-------      ------ -----
+drugcentral  public act_table_full
+drugcentral  public act_table_full
+drugcentral  public faers
+drugcentral  public stem_puppyview
+drugcentral  public struct2drgclass
+drugcentral  public pdb
+iceberg_test drugdb approval
+drugcentral  public struct2obprod_puppyview
+drugcentral  public td2tc_puppyview
+drugcentral  public ob_exclusivity_puppyview
+
+
+PS C:\Users\Kevin Bell\puppygraph-getting-started\use-case-demos\clinical-knowledge-graph-demo> podman exec -it spark-iceberg spark-sql -S -e "CREATE NAMESPACE IF NOT EXISTS iceberg_test.drugdb"
+>>
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+25/11/05 22:45:16 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+25/11/05 22:45:17 WARN Utils: Service 'SparkUI' could not bind on port 4040. Attempting port 4041.
+PS C:\Users\Kevin Bell\puppygraph-getting-started\use-case-demos\clinical-knowledge-graph-demo> Get-ChildItem .\parquet_data\ | Select-Object Name,Length,LastWriteTime
+>>
+PS C:\Users\Kevin Bell\puppygraph-getting-started\use-case-demos\clinical-knowledge-graph-demo>
+>> cd "C:\Users\Kevin Bell\puppygraph-getting-started\use-case-demos\system-load-analysis-demo"
+PS C:\Users\Kevin Bell\puppygraph-getting-started\use-case-demos\system-load-analysis-demo>
+>> mkdir -Force .\parquet_data, .\warehouse, .\notebooks | Out-Null
+PS C:\Users\Kevin Bell\puppygraph-getting-started\use-case-demos\system-load-analysis-demo> podman compose up -d
+>>>> Executing external compose provider "C:\\Program Files\\Docker\\Docker\\resources\\bin\\docker-compose.exe". Please see podman-compose(1) for how to disable this message. <<<<
+
+time="2025-11-05T15:50:13-07:00" level=warning msg="a network with name puppy-iceberg exists but was not created for project \"system-load-analysis-demo\".\nSet `external: true` to use an existing network"
+[+] Running 1/2
+ - Container minio         Creating                                                                                                                                                                           0.1s
+ ✘ Container iceberg-rest  Error response from daemon: container create: creating container storage: the container name "iceberg-rest" is already in use by e8d9ca0cc7416a2fe4e85...                          0.1s
+Error response from daemon: container create: creating container storage: the container name "iceberg-rest" is already in use by e8d9ca0cc7416a2fe4e853602caf91803e85433eaa8228132520069afd4ef938. You have to remove that container to be able to reuse that name: that name is already in use
+Error: executing C:\Program Files\Docker\Docker\resources\bin\docker-compose.exe up -d: exit status 1
+PS C:\Users\Kevin Bell\puppygraph-getting-started\use-case-demos\system-load-analysis-demo> podman ps
+CONTAINER ID  IMAGE                                     COMMAND               CREATED         STATUS         PORTS                                                                                 NAMES
+6bd78bdb5ad9  docker.io/library/postgres:14.1-alpine    postgres              19 minutes ago  Up 10 minutes  0.0.0.0:5432->5432/tcp                                                                postgres
+e8d9ca0cc741  docker.io/tabulario/iceberg-rest:latest   java -jar iceberg...  17 minutes ago  Up 10 minutes  0.0.0.0:8181->8181/tcp                                                                iceberg-rest
+2b886f0892b4  docker.io/minio/minio:latest              server /data --co...  17 minutes ago  Up 10 minutes  0.0.0.0:9000-9001->9000-9001/tcp                                                      minio
+3e33cb803247  docker.io/minio/mc:latest                                       17 minutes ago  Up 10 minutes                                                                                        mc
+0f74b67c53f8  docker.io/tabulario/spark-iceberg:latest  notebook              10 minutes ago  Up 10 minutes  0.0.0.0:8180->8080/tcp, 0.0.0.0:8888->8888/tcp, 0.0.0.0:10000-10001->10000-10001/tcp  spark-iceberg
+3598e1c7059b  docker.io/puppygraph/puppygraph:stable                          10 minutes ago  Up 10 minutes  0.0.0.0:7687->7687/tcp, 0.0.0.0:8081->8081/tcp, 0.0.0.0:8182->8182/tcp                puppygraph
+PS C:\Users\Kevin Bell\puppygraph-getting-started\use-case-demos\system-load-analysis-demo> # Make a clean namespace for this demo
+>> podman exec -it spark-iceberg spark-sql -S -e "CREATE NAMESPACE IF NOT EXISTS sysdb"
+>>
+>> # Create minimal Iceberg tables (s3 paths match your MinIO bucket 'warehouse')
+>> podman exec -it spark-iceberg spark-sql -S -e "CREATE TABLE IF NOT EXISTS sysdb.host (
+>>   hostname STRING, os STRING
+>> ) USING iceberg LOCATION 's3://warehouse/sysdb/host'"
+>>
+>> podman exec -it spark-iceberg spark-sql -S -e "CREATE TABLE IF NOT EXISTS sysdb.process (
+>>   pid BIGINT, name STRING, cpu DOUBLE, mem DOUBLE, hostname STRING
+>> ) USING iceberg LOCATION 's3://warehouse/sysdb/process'"
+>>
+>> podman exec -it spark-iceberg spark-sql -S -e "CREATE TABLE IF NOT EXISTS sysdb.snapshot (
+>>   ts TIMESTAMP, hostname STRING, pid BIGINT
+>> ) USING iceberg LOCATION 's3://warehouse/sysdb/snapshot'"
+>>
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+25/11/05 22:53:03 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+25/11/05 22:53:04 WARN Utils: Service 'SparkUI' could not bind on port 4040. Attempting port 4041.
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+25/11/05 22:53:07 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+25/11/05 22:53:08 WARN Utils: Service 'SparkUI' could not bind on port 4040. Attempting port 4041.
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+25/11/05 22:53:11 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+25/11/05 22:53:12 WARN Utils: Service 'SparkUI' could not bind on port 4040. Attempting port 4041.
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+25/11/05 22:53:15 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+25/11/05 22:53:15 WARN Utils: Service 'SparkUI' could not bind on port 4040. Attempting port 4041.
+PS C:\Users\Kevin Bell\puppygraph-getting-started\use-case-demos\system-load-analysis-demo> # Hosts
+>> podman exec -it spark-iceberg spark-sql -S -e "INSERT INTO sysdb.host VALUES
+>>  ('host-01','linux'), ('host-02','linux'), ('host-03','windows')"
+>>
+>> # Processes (attach each process to a host via 'hostname')
+>> podman exec -it spark-iceberg spark-sql -S -e "INSERT INTO sysdb.process VALUES
+>>  (101,'postgres',  12.5,  512.0, 'host-01'),
+>>  (102,'java',      33.2, 2048.0, 'host-01'),
+>>  (201,'nginx',      5.0,  256.0, 'host-02'),
+>>  (202,'python',    67.8, 1024.0, 'host-02'),
+>>  (301,'explorer',   1.5,  300.0, 'host-03')"
+>>
+>> # Snapshots (simple time stamps tied to host+pid)
+>> podman exec -it spark-iceberg spark-sql -S -e "INSERT INTO sysdb.snapshot VALUES
+>>  (TIMESTAMP '2025-11-05 20:00:00', 'host-01', 101),
+>>  (TIMESTAMP '2025-11-05 20:05:00', 'host-01', 102),
+>>  (TIMESTAMP '2025-11-05 20:10:00', 'host-02', 201),
+>>  (TIMESTAMP '2025-11-05 20:15:00', 'host-02', 202),
+>>  (TIMESTAMP '2025-11-05 20:20:00', 'host-03', 301)"
+>>
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+25/11/05 22:53:29 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+25/11/05 22:53:29 WARN Utils: Service 'SparkUI' could not bind on port 4040. Attempting port 4041.
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+25/11/05 22:53:34 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+25/11/05 22:53:35 WARN Utils: Service 'SparkUI' could not bind on port 4040. Attempting port 4041.
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+25/11/05 22:53:39 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+25/11/05 22:53:39 WARN Utils: Service 'SparkUI' could not bind on port 4040. Attempting port 4041.
+PS C:\Users\Kevin Bell\puppygraph-getting-started\use-case-demos\system-load-analysis-demo> podman exec -it spark-iceberg spark-sql -S -e "SHOW TABLES IN sysdb"
+>> podman exec -it spark-iceberg spark-sql -S -e "SELECT COUNT(*) host_ct FROM sysdb.host; SELECT COUNT(*) proc_ct FROM sysdb.process; SELECT COUNT(*) snap_ct FROM sysdb.snapshot"
+>> podman exec -it mc sh -lc "mc ls -r minio/warehouse/sysdb | head -n 50"
+>>
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+25/11/05 22:53:48 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+25/11/05 22:53:49 WARN Utils: Service 'SparkUI' could not bind on port 4040. Attempting port 4041.
+host
+process
+snapshot
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+25/11/05 22:53:52 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+25/11/05 22:53:53 WARN Utils: Service 'SparkUI' could not bind on port 4040. Attempting port 4041.
+3
+5
+5
+[2025-11-05 22:53:32 UTC]   715B STANDARD host/data/00000-0-3ca2d5ff-f6d8-4dea-ae48-5162a8698d4a-0-00001.parquet
+[2025-11-05 22:53:32 UTC]   716B STANDARD host/data/00001-1-3ca2d5ff-f6d8-4dea-ae48-5162a8698d4a-0-00001.parquet
+[2025-11-05 22:53:32 UTC]   730B STANDARD host/data/00002-2-3ca2d5ff-f6d8-4dea-ae48-5162a8698d4a-0-00001.parquet
+[2025-11-05 22:53:10 UTC]  1016B STANDARD host/metadata/00000-179b73bb-dbb0-4f6a-961b-0e8d0470ad59.metadata.json
+[2025-11-05 22:53:33 UTC] 2.2KiB STANDARD host/metadata/00001-8e77ba79-07a6-4e23-8f28-30fa380d3cb8.metadata.json
+[2025-11-05 22:53:32 UTC] 6.9KiB STANDARD host/metadata/ab95ae12-3155-4253-aeb4-7484adde8526-m0.avro
+[2025-11-05 22:53:32 UTC] 4.3KiB STANDARD host/metadata/snap-6885231629870683476-1-ab95ae12-3155-4253-aeb4-7484adde8526.avro
+[2025-11-05 22:53:37 UTC] 1.5KiB STANDARD process/data/00000-0-936f955f-c887-4ffa-9e07-ef1aadd9153c-0-00001.parquet
+[2025-11-05 22:53:37 UTC] 1.5KiB STANDARD process/data/00001-1-936f955f-c887-4ffa-9e07-ef1aadd9153c-0-00001.parquet
+[2025-11-05 22:53:37 UTC] 1.5KiB STANDARD process/data/00002-2-936f955f-c887-4ffa-9e07-ef1aadd9153c-0-00001.parquet
+[2025-11-05 22:53:37 UTC] 1.5KiB STANDARD process/data/00003-3-936f955f-c887-4ffa-9e07-ef1aadd9153c-0-00001.parquet
+[2025-11-05 22:53:37 UTC] 1.5KiB STANDARD process/data/00004-4-936f955f-c887-4ffa-9e07-ef1aadd9153c-0-00001.parquet
+[2025-11-05 22:53:14 UTC] 1.3KiB STANDARD process/metadata/00000-8136ec2e-962f-49ab-9955-285d0cad9bec.metadata.json
+[2025-11-05 22:53:37 UTC] 2.5KiB STANDARD process/metadata/00001-1f1b0a08-ffea-4ba3-93c1-e52d06aaa490.metadata.json
+[2025-11-05 22:53:37 UTC] 7.2KiB STANDARD process/metadata/e12392f3-ad6e-4cac-942d-c44161b2db15-m0.avro
+[2025-11-05 22:53:37 UTC] 4.3KiB STANDARD process/metadata/snap-95953380968653080-1-e12392f3-ad6e-4cac-942d-c44161b2db15.avro
+[2025-11-05 22:53:42 UTC]   994B STANDARD snapshot/data/00000-0-21a934e0-e957-4e31-899e-4eb21dc0ab56-0-00001.parquet
+[2025-11-05 22:53:42 UTC]   994B STANDARD snapshot/data/00001-1-21a934e0-e957-4e31-899e-4eb21dc0ab56-0-00001.parquet
+[2025-11-05 22:53:42 UTC]   995B STANDARD snapshot/data/00002-2-21a934e0-e957-4e31-899e-4eb21dc0ab56-0-00001.parquet
+[2025-11-05 22:53:42 UTC]   995B STANDARD snapshot/data/00003-3-21a934e0-e957-4e31-899e-4eb21dc0ab56-0-00001.parquet
+[2025-11-05 22:53:42 UTC]   995B STANDARD snapshot/data/00004-4-21a934e0-e957-4e31-899e-4eb21dc0ab56-0-00001.parquet
+[2025-11-05 22:53:17 UTC] 1.1KiB STANDARD snapshot/metadata/00000-6a3ea279-47f8-4d49-9163-8d689cbd0706.metadata.json
+[2025-11-05 22:53:42 UTC] 2.3KiB STANDARD snapshot/metadata/00001-101dcb11-e30e-4a37-bd8e-d4d2e1fd9972.metadata.json
+[2025-11-05 22:53:42 UTC] 7.0KiB STANDARD snapshot/metadata/27340db2-f7a1-4502-85e4-76b2e4feeba3-m0.avro
+[2025-11-05 22:53:42 UTC] 4.3KiB STANDARD snapshot/metadata/snap-8705615663938574683-1-27340db2-f7a1-4502-85e4-76b2e4feeba3.avro
+PS C:\Users\Kevin Bell\puppygraph-getting-started\use-case-demos\system-load-analysis-demo> cd puppygraph-getting-started/use-case-demos/nvd-cve-demo
+cd : Cannot find path 'C:\Users\Kevin Bell\puppygraph-getting-started\use-case-demos\system-load-analysis-demo\puppygraph-getting-started\use-case-demos\nvd-cve-demo' because it does not exist.
+At line:1 char:1
++ cd puppygraph-getting-started/use-case-demos/nvd-cve-demo
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (C:\Users\Kevin ...os\nvd-cve-demo:String) [Set-Location], ItemNotFoundException
+    + FullyQualifiedErrorId : PathNotFound,Microsoft.PowerShell.Commands.SetLocationCommand
+
+PS C:\Users\Kevin Bell\puppygraph-getting-started\use-case-demos\system-load-analysis-demo> cd ..
+PS C:\Users\Kevin Bell\puppygraph-getting-started\use-case-demos> cd nvd-cve-demo
+PS C:\Users\Kevin Bell\puppygraph-getting-started\use-case-demos\nvd-cve-demo> pwd
+
+Path
+----
+C:\Users\Kevin Bell\puppygraph-getting-started\use-case-demos\nvd-cve-demo
+
+
+PS C:\Users\Kevin Bell\puppygraph-getting-started\use-case-demos\nvd-cve-demo> podman compose up -d
+>>
+>>>> Executing external compose provider "C:\\Program Files\\Docker\\Docker\\resources\\bin\\docker-compose.exe". Please see podman-compose(1) for how to disable this message. <<<<
+
+[+] Running 13/13
+ ✔ postgres Pulled                                                                                                                                                                                            8.4s
+   ✔ 2d35ebdb57d9 Already exists                                                                                                                                                                              0.0s
+   ✔ e7d8b5a29e19 Download complete                                                                                                                                                                           6.7s
+   ✔ c8d6a201b2ea Download complete                                                                                                                                                                           0.0s
+   ✔ 665050181beb Download complete                                                                                                                                                                           0.0s
+   ✔ b7a5b6d84454 Download complete                                                                                                                                                                           0.0s
+   ✔ d7cf304fb91a Download complete                                                                                                                                                                           0.1s
+   ✔ 01a8e1e8a6d3 Download complete                                                                                                                                                                           0.3s
+   ✔ 8e7af31e0abd Download complete                                                                                                                                                                           0.0s
+   ✔ 0a297d5cb757 Download complete                                                                                                                                                                           0.0s
+   ✔ 9229d0c336e2 Download complete                                                                                                                                                                           0.0s
+   ✔ 78753f2bcd40 Download complete                                                                                                                                                                           0.0s
+   ✔ ba05c11fe977 Download complete                                                                                                                                                                           0.0s
+[+] Running 2/3
+ ✔ Network nvd-cve-demo  Created                                                                                                                                                                              0.0s
+ - Container postgres    Creating                                                                                                                                                                             0.1s
+ ✘ Container puppygraph  Error response from daemon: container create: creating container storage: the container name "puppygraph" is already in use by 3598e1c7059b63800557a617970...                        0.1s
+Error response from daemon: container create: creating container storage: the container name "puppygraph" is already in use by 3598e1c7059b63800557a6179707df340aca4b9fb8c0ca6623e7717f7069ae3a. You have to remove that container to be able to reuse that name: that name is already in use
+Error: executing C:\Program Files\Docker\Docker\resources\bin\docker-compose.exe up -d: exit status 1
+PS C:\Users\Kevin Bell\puppygraph-getting-started\use-case-demos\nvd-cve-demo>
+>> podman rm puppygraph spark-iceberg iceberg-rest minio mc postgres
+>> podman stop puppygraph spark-iceberg iceberg-rest minio mc postgres
+Error: cannot remove container 3598e1c7059b63800557a6179707df340aca4b9fb8c0ca6623e7717f7069ae3a as it is running - running or paused containers cannot be removed without force: container state improper
+Error: cannot remove container 0f74b67c53f80536e144b1127c4a202dad35d34ed8808edd872c5abf94cab024 as it is running - running or paused containers cannot be removed without force: container state improper
+Error: cannot remove container e8d9ca0cc7416a2fe4e853602caf91803e85433eaa8228132520069afd4ef938 as it is running - running or paused containers cannot be removed without force: container state improper
+Error: cannot remove container 2b886f0892b4fb3205430d3e12c6fd0f2334cbe03bfa2cd65dd41e2511ba9633 as it is running - running or paused containers cannot be removed without force: container state improper
+Error: cannot remove container 3e33cb803247e07cb14b68af69a3bdcb3e906f899bd618b8d84099c48c7723ba as it is running - running or paused containers cannot be removed without force: container state improper
+Error: cannot remove container 6bd78bdb5ad9d6a106657091d04dc3c424816ec9bf9f01b97d3e673d918c0f2b as it is running - running or paused containers cannot be removed without force: container state improper
+PS C:\Users\Kevin Bell\puppygraph-getting-started\use-case-demos\nvd-cve-demo> podman stop puppygraph spark-iceberg iceberg-rest minio mc postgres
+puppygraph
+spark-iceberg
+iceberg-rest
+minio
+mc
+postgres
+PS C:\Users\Kevin Bell\puppygraph-getting-started\use-case-demos\nvd-cve-demo>
+PS C:\Users\Kevin Bell\puppygraph-getting-started\use-case-demos\nvd-cve-demo> podman rm puppygraph spark-iceberg iceberg-rest minio mc postgres
+puppygraph
+spark-iceberg
+iceberg-rest
+minio
+mc
+postgres
+PS C:\Users\Kevin Bell\puppygraph-getting-started\use-case-demos\nvd-cve-demo>
+>> podman ps -a
+CONTAINER ID  IMAGE                                 COMMAND               CREATED      STATUS                    PORTS                   NAMES
+32a8dbf92ab6  docker.io/library/redis:7.2-bookworm  redis-server          13 days ago  Exited (0) 292 years ago  6379/tcp                airflow-demo-redis-1
+9310bef13a75  docker.io/library/postgres:16         postgres              13 days ago  Exited (0) 292 years ago  5432/tcp                airflow-demo-postgres-1
+63dc8224b56f  docker.io/apache/airflow:3.1.0        -c if [[ -z "5000...  13 days ago  Exited (0) 13 days ago    8080/tcp                airflow-demo-airflow-init-1
+c0ca8061e779  docker.io/apache/airflow:3.1.0        api-server            13 days ago  Exited (0) 292 years ago  0.0.0.0:8080->8080/tcp  airflow-demo-airflow-apiserver-1
+aabaa194909a  docker.io/apache/airflow:3.1.0        scheduler             13 days ago  Exited (0) 292 years ago  8080/tcp                airflow-demo-airflow-scheduler-1
+1b24dd80c8f9  docker.io/apache/airflow:3.1.0        dag-processor         13 days ago  Exited (1) 12 days ago    8080/tcp                airflow-demo-airflow-dag-processor-1
+7203747834de  docker.io/apache/airflow:3.1.0        triggerer             13 days ago  Exited (0) 292 years ago  8080/tcp                airflow-demo-airflow-triggerer-1
+cbe1fdb6cc3a  docker.io/apache/airflow:3.1.0        celery worker         13 days ago  Exited (0) 292 years ago  8080/tcp                airflow-demo-airflow-worker-1
+f09163c9ba0e  localhost/cs6830-custom:latest        python                13 days ago  Exited (0) 13 days ago                            gifted_swartz
+2440db6041ac  docker.io/library/nginx:alpine        nginx -g daemon o...  13 days ago  Exited (0) 292 years ago  0.0.0.0:8081->80/tcp    cs6830-nginx
+PS C:\Users\Kevin Bell\puppygraph-getting-started\use-case-demos\nvd-cve-demo> podman compose up -d
+>>>> Executing external compose provider "C:\\Program Files\\Docker\\Docker\\resources\\bin\\docker-compose.exe". Please see podman-compose(1) for how to disable this message. <<<<
+
+[+] Running 2/2
+ ✔ Container puppygraph  Started                                                                                                                                                                              0.5s
+ ✔ Container postgres    Started                                                                                                                                                                              0.5s
+PS C:\Users\Kevin Bell\puppygraph-getting-started\use-case-demos\nvd-cve-demo> podman ps
+CONTAINER ID  IMAGE                                   COMMAND     CREATED        STATUS        PORTS                                                                   NAMES
+adc67beb144e  docker.io/puppygraph/puppygraph:stable              7 seconds ago  Up 7 seconds  0.0.0.0:7687->7687/tcp, 0.0.0.0:8081->8081/tcp, 0.0.0.0:8182->8182/tcp  puppygraph
+PS C:\Users\Kevin Bell\puppygraph-getting-started\use-case-demos\nvd-cve-demo> podman compose up -d
+>>>> Executing external compose provider "C:\\Program Files\\Docker\\Docker\\resources\\bin\\docker-compose.exe". Please see podman-compose(1) for how to disable this message. <<<<
+
+[+] Running 2/2
+ ✔ Container puppygraph  Running                                                                                                                                                                              0.0s
+ ✔ Container postgres    Started                                                                                                                                                                              0.6s
+PS C:\Users\Kevin Bell\puppygraph-getting-started\use-case-demos\nvd-cve-demo> podman ps --format "table {{.Names}}\t{{.Image}}\t{{.Status}}\t{{.Ports}}"
+NAMES       IMAGE                                   STATUS         PORTS
+puppygraph  docker.io/puppygraph/puppygraph:stable  Up 10 minutes  0.0.0.0:7687->7687/tcp, 0.0.0.0:8081->8081/tcp, 0.0.0.0:8182->8182/tcp
+postgres    docker.io/library/postgres:15-alpine    Up 9 seconds   0.0.0.0:5432->5432/tcp
+PS C:\Users\Kevin Bell\puppygraph-getting-started\use-case-demos\nvd-cve-demo> podman logs -f postgres
+>>
+The files belonging to this database system will be owned by user "postgres".
+This user must also own the server process.
+
+The database cluster will be initialized with locale "en_US.utf8".
+The default database encoding has accordingly been set to "UTF8".
+The default text search configuration will be set to "english".
+
+Data page checksums are disabled.
+
+fixing permissions on existing directory /var/lib/postgresql/data ... ok
+creating subdirectories ... ok
+selecting dynamic shared memory implementation ... posix
+selecting default max_connections ... 100
+selecting default shared_buffers ... 128MB
+selecting default time zone ... UTC
+creating configuration files ... ok
+running bootstrap script ... ok
+sh: locale: not found
+2025-11-05 23:50:02.623 UTC [30] WARNING:  no usable system locales were found
+performing post-bootstrap initialization ... ok
+syncing data to disk ... ok
+
+
+Success. You can now start the database server using:
+
+    pg_ctl -D /var/lib/postgresql/data -l logfile start
+
+initdb: warning: enabling "trust" authentication for local connections
+initdb: hint: You can change this by editing pg_hba.conf or using the option -A, or --auth-local and --auth-host, the next time you run initdb.
+waiting for server to start....2025-11-05 23:50:03.361 UTC [36] LOG:  starting PostgreSQL 15.14 on x86_64-pc-linux-musl, compiled by gcc (Alpine 14.2.0) 14.2.0, 64-bit
+2025-11-05 23:50:03.362 UTC [36] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+2025-11-05 23:50:03.366 UTC [39] LOG:  database system was shut down at 2025-11-05 23:50:02 UTC
+2025-11-05 23:50:03.369 UTC [36] LOG:  database system is ready to accept connections
+ done
+server started
+CREATE DATABASE
+
+
+/usr/local/bin/docker-entrypoint.sh: running /docker-entrypoint-initdb.d/init.sql
+You are now connected to database "nvd_cve" as user "postgres".
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+2025-11-05 23:50:03.602 UTC [50] ERROR:  could not open file "/docker-entrypoint-initdb.d/csv_data/cve.csv" for reading: No such file or directory
+2025-11-05 23:50:03.602 UTC [50] HINT:  COPY FROM instructs the PostgreSQL server process to read a file. You may want a client-side facility such as psql's \copy.
+2025-11-05 23:50:03.602 UTC [50] STATEMENT:  COPY cve FROM '/docker-entrypoint-initdb.d/csv_data/cve.csv' CSV HEADER;
+psql:/docker-entrypoint-initdb.d/init.sql:98: ERROR:  could not open file "/docker-entrypoint-initdb.d/csv_data/cve.csv" for reading: No such file or directory
+HINT:  COPY FROM instructs the PostgreSQL server process to read a file. You may want a client-side facility such as psql's \copy.
+
+PostgreSQL Database directory appears to contain a database; Skipping initialization
+
+2025-11-06 00:00:26.133 UTC [1] LOG:  starting PostgreSQL 15.14 on x86_64-pc-linux-musl, compiled by gcc (Alpine 14.2.0) 14.2.0, 64-bit
+2025-11-06 00:00:26.133 UTC [1] LOG:  listening on IPv4 address "0.0.0.0", port 5432
+2025-11-06 00:00:26.133 UTC [1] LOG:  listening on IPv6 address "::", port 5432
+2025-11-06 00:00:26.144 UTC [1] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+2025-11-06 00:00:26.181 UTC [24] LOG:  database system was interrupted; last known up at 2025-11-05 23:50:03 UTC
+2025-11-06 00:00:28.046 UTC [24] LOG:  database system was not properly shut down; automatic recovery in progress
+2025-11-06 00:00:28.081 UTC [24] LOG:  redo starts at 0/1509918
+2025-11-06 00:00:28.158 UTC [24] LOG:  invalid record length at 0/1945FB0: wanted 24, got 0
+2025-11-06 00:00:28.158 UTC [24] LOG:  redo done at 0/1945BC8 system usage: CPU: user: 0.00 s, system: 0.04 s, elapsed: 0.07 s
+2025-11-06 00:00:28.175 UTC [22] LOG:  checkpoint starting: end-of-recovery immediate wait
+2025-11-06 00:00:28.650 UTC [22] LOG:  checkpoint complete: wrote 940 buffers (5.7%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.052 s, sync=0.402 s, total=0.482 s; sync files=321, longest=0.008 s, average=0.002 s; distance=4337 kB, estimate=4337 kB
+2025-11-06 00:00:28.683 UTC [1] LOG:  database system is ready to accept connections
+PS C:\Users\Kevin Bell\puppygraph-getting-started\use-case-demos\nvd-cve-demo> podman exec -it postgres psql -U postgres -d nvd_cve -c "\dt"
+                  List of relations
+ Schema |          Name           | Type  |  Owner
+--------+-------------------------+-------+----------
+ public | aws_inspector_findings  | table | postgres
+ public | cve                     | table | postgres
+ public | ec2_instance_interfaces | table | postgres
+ public | ec2_instances           | table | postgres
+ public | ec2_subnets             | table | postgres
+ public | network_interfaces      | table | postgres
+(6 rows)
+
+PS C:\Users\Kevin Bell\puppygraph-getting-started\use-case-demos\nvd-cve-demo> podman exec -it postgres psql -U postgres -d nvd_cve -c "SELECT COUNT(*) FROM cve;"
+ count
+-------
+     0
+(1 row)
+
+PS C:\Users\Kevin Bell\puppygraph-getting-started\use-case-demos\nvd-cve-demo> # 1) create a tiny dataset directly in Postgres
+>> podman exec -i postgres psql -U postgres -d nvd_cve <<'SQL'
+>> TRUNCATE TABLE aws_inspector_findings, ec2_instance_interfaces, network_interfaces, ec2_subnets, ec2_instances, cve RESTART IDENTITY;
+>>
+>> INSERT INTO cve (id, source_identifier, published, last_modified, vuln_status, description_en, vector_string, base_score, base_severity, exploitability_score, impact_score, weaknesses, reference_urls)
+>> VALUES
+>>  ('CVE-2024-0001','nvd','2024-01-01','2024-06-01','Analyzed','Sample vuln one','CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H',9.8,'CRITICAL',3.9,5.9,'CWE-79','https://example.com/cve-2024-0001'),
+>>  ('CVE-2023-9999','nvd','2023-03-10','2023-12-30','Analyzed','Sample vuln two','CVSS:3.1/AV:N/AC:L/PR:L/UI:R/S:U/C:L/I:L/A:L',5.4,'MEDIUM',1.8,3.6,'CWE-89','https://example.com/cve-2023-9999');
+>>
+>> INSERT INTO ec2_instances (id, imageid, instancetype, iaminstanceprofile, launchtime, launchtimeunix, monitoringstate, state, availabilityzone, tenancy, architecture, ebsoptimized, bootmode, instancelifecycle, hibernationoptions)
+>> VALUES
+>>  ('i-abc123','ami-111','t3.micro','','2024-10-01T00:00:00Z',1696118400,'disabled','running','us-east-1a','default','x86_64',true,'','',false),
+>>  ('i-def456','ami-222','t3.small','', '2024-10-02T00:00:00Z',1696204800,'disabled','running','us-east-1b','default','x86_64',false,'','',false);
+>>
+>> INSERT INTO network_interfaces (id, mac_address, description, private_ip_address, private_dns_name, public_ip, status, subnetid, interface_type, source_dest_check)
+>> VALUES
+>>  ('eni-01','aa:bb:cc:dd:ee:ff','primary','10.0.1.10','ip-10-0-1-10.ec2','54.1.2.3','in-use','subnet-01','interface',true),
+>>  ('eni-02','aa:bb:cc:dd:ee:11','secondary','10.0.2.20','ip-10-0-2-20.ec2','54.5.6.7','in-use','subnet-02','interface',true);
+>>
+>> INSERT INTO ec2_subnets (id, region, ownerid, cidr_block, available_ip_address_count, default_for_az, map_customer_owned_ip_on_launch, map_public_ip_on_launch, availability_zone, availability_zone_id, state, assignipv6addressoncreation)
+>> VALUES
+>>  ('subnet-01','us-east-1','123456789012','10.0.1.0/24',200,true,false,true,'us-east-1a','use1-az1','available',false),
+>>  ('subnet-02','us-east-1','123456789012','10.0.2.0/24',190,false,false,true,'us-east-1b','use1-az2','available',false);
+>>
+>> INSERT INTO ec2_instance_interfaces (instance_id, interface_id)
+>> VALUES
+>>  ('i-abc123','eni-01'),
+>>  ('i-def456','eni-02');
+>>
+>> INSERT INTO aws_inspector_findings (id, region, title, instance_id, status, severity, first_observed_at, last_observed_at, description, finding_type, inspector_score, cvss_score, vulnerability_id)
+>> VALUES
+>>  ('f-1','us-east-1','OpenSSL critical','i-abc123','ACTIVE','CRITICAL','2024-10-05','2024-10-10','openssl issue','NETWORK',9.5,9.8,'CVE-2024-0001'),
+>>  ('f-2','us-east-1','Kernel medium','i-def456','ACTIVE','MEDIUM','2024-10-06','2024-10-10','kernel issue','OS',6.0,5.4,'CVE-2023-9999');
+>> SQL
+>>
+At line:2 char:54
++ podman exec -i postgres psql -U postgres -d nvd_cve <<'SQL'
++                                                      ~
+Missing file specification after redirection operator.
+At line:2 char:53
++ podman exec -i postgres psql -U postgres -d nvd_cve <<'SQL'
++                                                     ~
+The '<' operator is reserved for future use.
+At line:2 char:54
++ podman exec -i postgres psql -U postgres -d nvd_cve <<'SQL'
++                                                      ~
+The '<' operator is reserved for future use.
+At line:5 char:20
++ INSERT INTO cve (id, source_identifier, published, last_modified, vul ...
++                    ~
+Missing argument in parameter list.
+At line:10 char:30
++ INSERT INTO ec2_instances (id, imageid, instancetype, iaminstanceprof ...
++                              ~
+Missing argument in parameter list.
+At line:12 char:125
++ ... 6118400,'disabled','running','us-east-1a','default','x86_64',true,'', ...
++                                                                  ~
+Missing expression after ','.
+At line:12 char:125
++ ... 400,'disabled','running','us-east-1a','default','x86_64',true,'','',f ...
++                                                              ~~~~
+Unexpected token 'true' in expression or statement.
+At line:12 char:125
++ ... 6118400,'disabled','running','us-east-1a','default','x86_64',true,'', ...
++                                                                  ~
+Missing closing ')' in expression.
+At line:12 char:129
++ ... 00,'disabled','running','us-east-1a','default','x86_64',true,'','',fa ...
++                                                                 ~
+Missing argument in parameter list.
+At line:12 char:141
++ ... isabled','running','us-east-1a','default','x86_64',true,'','',false),
++                                                                        ~
+Unexpected token ')' in expression or statement.
+Not all parse errors were reported.  Correct the reported errors and try again.
+    + CategoryInfo          : ParserError: (:) [], ParentContainsErrorRecordException
+    + FullyQualifiedErrorId : MissingFileSpecification
+
+PS C:\Users\Kevin Bell\puppygraph-getting-started\use-case-demos\nvd-cve-demo> # Build the SQL in a PowerShell here-string
+>> $SQL = @"
+>> TRUNCATE TABLE aws_inspector_findings, ec2_instance_interfaces, network_interfaces, ec2_subnets, ec2_instances, cve RESTART IDENTITY;
+>>
+>> INSERT INTO cve (id, source_identifier, published, last_modified, vuln_status, description_en, vector_string, base_score, base_severity, exploitability_score, impact_score, weaknesses, reference_urls)
+>> VALUES
+>>  ('CVE-2024-0001','nvd','2024-01-01','2024-06-01','Analyzed','Sample vuln one','CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H',9.8,'CRITICAL',3.9,5.9,'CWE-79','https://example.com/cve-2024-0001'),
+>>  ('CVE-2023-9999','nvd','2023-03-10','2023-12-30','Analyzed','Sample vuln two','CVSS:3.1/AV:N/AC:L/PR:L/UI:R/S:U/C:L/I:L/A:L',5.4,'MEDIUM',1.8,3.6,'CWE-89','https://example.com/cve-2023-9999');
+>>
+>> INSERT INTO ec2_instances (id, imageid, instancetype, iaminstanceprofile, launchtime, launchtimeunix, monitoringstate, state, availabilityzone, tenancy, architecture, ebsoptimized, bootmode, instancelifecycle, hibernationoptions)
+>> VALUES
+>>  ('i-abc123','ami-111','t3.micro','', '2024-10-01T00:00:00Z',1696118400,'disabled','running','us-east-1a','default','x86_64',true,'','',false),
+>>  ('i-def456','ami-222','t3.small','', '2024-10-02T00:00:00Z',1696204800,'disabled','running','us-east-1b','default','x86_64',false,'','',false);
+>>
+>> INSERT INTO network_interfaces (id, mac_address, description, private_ip_address, private_dns_name, public_ip, status, subnetid, interface_type, source_dest_check)
+>> VALUES
+>>  ('eni-01','aa:bb:cc:dd:ee:ff','primary','10.0.1.10','ip-10-0-1-10.ec2','54.1.2.3','in-use','subnet-01','interface',true),
+>>  ('eni-02','aa:bb:cc:dd:ee:11','secondary','10.0.2.20','ip-10-0-2-20.ec2','54.5.6.7','in-use','subnet-02','interface',true);
+>>
+>> INSERT INTO ec2_subnets (id, region, ownerid, cidr_block, available_ip_address_count, default_for_az, map_customer_owned_ip_on_launch, map_public_ip_on_launch, availability_zone, availability_zone_id, state, assignipv6addressoncreation)
+>> VALUES
+>>  ('subnet-01','us-east-1','123456789012','10.0.1.0/24',200,true,false,true,'us-east-1a','use1-az1','available',false),
+>>  ('subnet-02','us-east-1','123456789012','10.0.2.0/24',190,false,false,true,'us-east-1b','use1-az2','available',false);
+>>
+>> INSERT INTO ec2_instance_interfaces (instance_id, interface_id)
+>> VALUES
+>>  ('i-abc123','eni-01'),
+>>  ('i-def456','eni-02');
+>>
+>> INSERT INTO aws_inspector_findings (id, region, title, instance_id, status, severity, first_observed_at, last_observed_at, description, finding_type, inspector_score, cvss_score, vulnerability_id)
+>> VALUES
+>>  ('f-1','us-east-1','OpenSSL critical','i-abc123','ACTIVE','CRITICAL','2024-10-05','2024-10-10','openssl issue','NETWORK',9.5,9.8,'CVE-2024-0001'),
+>>  ('f-2','us-east-1','Kernel medium','i-def456','ACTIVE','MEDIUM','2024-10-06','2024-10-10','kernel issue','OS',6.0,5.4,'CVE-2023-9999');
+>> "@
+>>
+>> # Pipe the SQL into psql running inside the container
+>> $SQL | podman exec -i postgres psql -U postgres -d nvd_cve
+>>
+TRUNCATE TABLE
+INSERT 0 2
+INSERT 0 2
+INSERT 0 2
+INSERT 0 2
+INSERT 0 2
+INSERT 0 2
+PS C:\Users\Kevin Bell\puppygraph-getting-started\use-case-demos\nvd-cve-demo> podman exec -it postgres psql -U postgres -d nvd_cve -c "SELECT 'cve' t, COUNT(*) FROM cve
+>> UNION ALL SELECT 'ec2_instances', COUNT(*) FROM ec2_instances
+>> UNION ALL SELECT 'network_interfaces', COUNT(*) FROM network_interfaces
+>> UNION ALL SELECT 'ec2_subnets', COUNT(*) FROM ec2_subnets
+>> UNION ALL SELECT 'ec2_instance_interfaces', COUNT(*) FROM ec2_instance_interfaces
+>> UNION ALL SELECT 'aws_inspector_findings', COUNT(*) FROM aws_inspector_findings;"
+>>
+            t            | count
+-------------------------+-------
+ cve                     |     2
+ ec2_instances           |     2
+ network_interfaces      |     2
+ ec2_subnets             |     2
+ ec2_instance_interfaces |     2
+ aws_inspector_findings  |     2
+(6 rows)
+
+PS C:\Users\Kevin Bell\puppygraph-getting-started\use-case-demos\nvd-cve-demo> podman compose down -v
+>>>> Executing external compose provider "C:\\Program Files\\Docker\\Docker\\resources\\bin\\docker-compose.exe". Please see podman-compose(1) for how to disable this message. <<<<
+
+[+] Running 3/3
+ ✔ Container postgres    Removed                                                                                                                                                                              1.0s
+ ✔ Container puppygraph  Removed                                                                                                                                                                             12.8s
+ ✔ Network nvd-cve-demo  Removed                                                                                                                                                                              0.0s
+PS C:\Users\Kevin Bell\puppygraph-getting-started\use-case-demos\nvd-cve-demo> cd ..
+PS C:\Users\Kevin Bell\puppygraph-getting-started\use-case-demos> cd system-load-analysis-demo
+PS C:\Users\Kevin Bell\puppygraph-getting-started\use-case-demos\system-load-analysis-demo> podman compose down -v
+>>>> Executing external compose provider "C:\\Program Files\\Docker\\Docker\\resources\\bin\\docker-compose.exe". Please see podman-compose(1) for how to disable this message. <<<<
+
+PS C:\Users\Kevin Bell\puppygraph-getting-started\use-case-demos\system-load-analysis-demo> podman compose down -v
+>>>> Executing external compose provider "C:\\Program Files\\Docker\\Docker\\resources\\bin\\docker-compose.exe". Please see podman-compose(1) for how to disable this message. <<<<
+
+PS C:\Users\Kevin Bell\puppygraph-getting-started\use-case-demos\system-load-analysis-demo>
